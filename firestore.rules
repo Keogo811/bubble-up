@@ -1,0 +1,90 @@
+rules_version = '2';
+
+// Règles de sécurité Firestore — Bubble Up
+// Remplacent le mode "Test" (tout ouvert, expiration 30 jours).
+// Principe : tout est refusé par défaut, on n'ouvre que ce que l'app utilise.
+//
+// Collections utilisées par l'app :
+//   - events   : lecture publique (page d'accueil, détail), écriture admin uniquement
+//   - messages : chat global, lecture/écriture pour les membres connectés
+//   - users    : profil, chaque membre ne lit/écrit que le sien
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Fonctions utilitaires ----------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // MVP : même logique que ADMIN_EMAIL dans App.jsx / Admin.jsx.
+    // À remplacer à terme par un Custom Claim (request.auth.token.admin == true).
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'hkingkeoman@gmail.com';
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isShortString(value, maxLen) {
+      return value is string && value.size() <= maxLen;
+    }
+
+    // ---------- Événements ----------
+    match /events/{eventId} {
+      // Visibles par tout le monde, connecté ou non (page d'accueil publique)
+      allow read: if true;
+
+      // Création / modification / suppression : admin uniquement
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title', 'date', 'location', 'description'])
+        && isShortString(request.resource.data.title, 200)
+        && request.resource.data.title.size() > 0
+        && isShortString(request.resource.data.date, 100)
+        && isShortString(request.resource.data.location, 300)
+        && isShortString(request.resource.data.description, 5000);
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Chat global ----------
+    match /messages/{messageId} {
+      // Seuls les membres connectés voient le chat
+      allow read: if isSignedIn();
+
+      // Un membre ne peut poster qu'en son propre nom, avec l'horodatage serveur
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['text', 'userId', 'userEmail', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userEmail == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000;
+
+      // Pas de modification des messages ; suppression = modération admin
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Profils ----------
+    match /users/{userId} {
+      // Chacun ne lit que son propre profil (le Swipe utilise encore des profils factices)
+      allow read: if isOwner(userId);
+
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['username', 'games', 'motivations', 'email'])
+        && request.resource.data.email == request.auth.token.email
+        && isShortString(request.resource.data.username, 50)
+        && isShortString(request.resource.data.games, 500)
+        && isShortString(request.resource.data.motivations, 1000);
+
+      allow delete: if isOwner(userId);
+    }
+
+    // Tout le reste est refusé par défaut (aucune règle = refus).
+  }
+}
