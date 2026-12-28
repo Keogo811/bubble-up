@@ -20,7 +20,7 @@ Les textes légaux sont une base de travail. Ils doivent être relus par l'assoc
 
 | Supposé | Où changer |
 |---|---|
-| Trois formules : Découverte (gratuite), Habitué, Pilier, présentées comme des gobelets S, M, L | `plans` |
+| Trois formules : Découverte (gratuite), Habitué, Pilier, présentées en liste | `plans` |
 | Prix inconnus : le vrai site affiche « Tarif à venir ». La démo montre 5 € et 12 €, **inventés**, avec la mention « prix d'exemple » | `price` |
 | Avantages de chaque formule, à valider un par un | `perks` |
 | Paiement par lien externe (Stripe, HelloAsso). Sans lien, le bouton mène au formulaire de contact | `paymentLink` |
@@ -34,16 +34,17 @@ Les textes légaux sont une base de travail. Ils doivent être relus par l'assoc
 | Seule l'équipe publie. Les membres proposent des idées, transformables en événement en un clic | `features.proposals` |
 | Inscription sur le site, places limitées, annulation libre | |
 | Pas de liste d'attente ni d'email de rappel (demande un serveur d'envoi) | à développer |
-| Pas de photos : une illustration par catégorie, donc rien à fournir ni à modérer | `src/components/EventArt.jsx` |
+| Pas de photos : une image 3D par catégorie, de jour ou de soir selon l'heure, donc rien à fournir ni à modérer | `src/components/EventArt.jsx` |
 | Cinq catégories : jeux vidéo, société, jeu de rôle, figurines, sorties | `src/config/catalog.js` |
 
-## 3. Design
+## 3. Design (proposition 2, le club)
 
 | Supposé | Où changer |
 |---|---|
-| Direction gardée : clair, estival, bubble tea. Le logo est provisoire | `src/components/Logo.jsx`, `public/favicon.svg` |
-| Couleurs « saveurs » : mangue, litchi, menthe, ciel, taro, pêche | début de `src/styles/base.css` |
-| Polices Bagel Fat One (titres) et Figtree (texte), libres de droits, hébergées sur le site | `public/fonts/` |
+| Le site montre un lieu : une maquette du club, imaginaire. Si le vrai local est différent, on peut l'adapter ou mettre de vraies photos | `design/maquette`, `public/img` |
+| Ambiance de jour ou de soir selon l'heure du visiteur, avec un interrupteur | `src/pages/Home.jsx` |
+| Le logo est provisoire | `src/components/Logo.jsx` |
+| Polices Grandstander et Atkinson Hyperlegible Next, libres de droits, hébergées sur le site | `public/fonts/` |
 
 ## 4. Chat et modération
 
@@ -75,7 +76,7 @@ Les textes légaux sont une base de travail. Ils doivent être relus par l'assoc
 |---|---|
 | Chacun peut télécharger ses données et supprimer son compte seul | `src/pages/Profile.jsx` |
 | Pas de bandeau cookies : aucun traceur. À revoir si on ajoute une mesure d'audience | |
-| Un gobelet à personnaliser remplace la photo de profil | `src/components/Avatar.jsx` |
+| Un personnage en bois à personnaliser remplace la photo de profil | `src/components/Avatar.jsx` |
 
 ## 8. Contenus
 

@@ -13,9 +13,9 @@ export default function Business() {
   useTitle('Entreprises')
   return (
     <>
-      <PageHead title="Vos équipes méritent mieux qu'un bowling" flavor="taro"><p>{"Séminaire, afterwork ou arbre de Noël : nous venons avec les jeux, le matériel et l'animation."}</p></PageHead>
+      <PageHead title="Une soirée jeux pour votre équipe" scene="entreprise-jour" flavor="soleil"><p>{"Séminaire, afterwork ou arbre de Noël : nous venons avec les jeux, le matériel et l'animation."}</p></PageHead>
       <div className="wrap page">
-        <div className="offers">{offers.map((o) => <article key={o.title}><EventArt category={o.art} /><h2>{o.title}</h2><p>{o.text}</p></article>)}</div>
+        <section className="values">{offers.map((o, i) => <div key={o.title}><EventArt category={o.art} time={i % 2 ? '15:00' : '20:00'} /><div><h2>{o.title}</h2><p>{o.text}</p></div></div>)}</section>
         <section className="biz-form">
           <div><h2>Parlez-nous de votre projet</h2><p>Dites-nous combien vous êtes et ce que vous imaginez. Nous revenons vers vous avec une proposition et un devis.</p></div>
           <RequestForm type="entreprise" business submitLabel="Demander un devis" />

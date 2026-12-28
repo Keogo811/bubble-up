@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import EventArt from '../components/EventArt'
-import EventCard, { DateBadge } from '../components/EventCard'
+import EventRow, { DateBadge } from '../components/EventCard'
 import Icon from '../components/Icon'
 import RegisterBox from '../components/RegisterBox'
 import { Button, Empty, LoadError, Loading, useToast } from '../components/ui'
@@ -37,11 +37,13 @@ export default function EventPage() {
 
   return (
     <article className={`event-page f-${category.flavor}`}>
-      <div className="event-hero"><EventArt category={event.category} /></div>
+      <div className="wrap event-top">
+        <Link to="/evenements" className="back"><Icon name="back" />Tous les événements</Link>
+        <EventArt category={event.category} time={event.time} />
+        <div className="event-title"><DateBadge date={event.date} /><div><h1>{event.title}</h1><p>{category.label}</p></div></div>
+      </div>
       <div className="wrap event-layout">
         <div className="event-main">
-          <Link to="/evenements" className="back"><Icon name="back" />Tous les événements</Link>
-          <div className="event-title"><DateBadge date={event.date} /><div><p className="flavor-text">{category.label}</p><h1>{event.title}</h1></div></div>
           <dl className="facts">
             <div><Icon name="calendar" /><dt>Quand</dt><dd>{formatDate(event.date)}{formatHours(event) && <><br />{formatHours(event)}</>}</dd></div>
             <div><Icon name="pin" /><dt>Où</dt><dd>{event.location}</dd></div>
@@ -55,7 +57,7 @@ export default function EventPage() {
           {isAdmin && <Button kind="ghost" icon="edit" to={`/equipe?onglet=evenements&evenement=${event.id}`}>Modifier ou voir les inscrits</Button>}
         </aside>
       </div>
-      {others.length > 0 && <section className="wrap section"><div className="section-head"><h2>À voir aussi</h2></div><div className="cards">{others.map((e) => <EventCard key={e.id} event={e} />)}</div></section>}
+      {others.length > 0 && <section className="wrap section"><div className="section-head"><h2>À voir aussi</h2></div><div className="events">{others.map((e) => <EventRow key={e.id} event={e} />)}</div></section>}
     </article>
   )
 }

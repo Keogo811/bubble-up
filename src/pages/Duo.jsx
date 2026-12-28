@@ -5,40 +5,30 @@ import Icon from '../components/Icon'
 import { Button, Confirm, Dialog, Empty, LoadError, Loading, PageHead, useAction } from '../components/ui'
 import { api } from '../services'
 import { plans } from '../config/site'
-import { defaultAvatar } from '../config/catalog'
+import { toppings } from '../config/catalog'
 import { useAuth } from '../context/Auth'
 import { affinity, common, pairId } from '../lib/match'
 import { useLive, useTitle } from '../lib/hooks'
 
-const THRESHOLD = 110
-
-function PlayerCard({ me, player, onSwipe, disabled, top }) {
-  const [drag, setDrag] = useState(null)
-  const start = useRef(null)
-  const x = drag ?? 0
-  const shared = common(player.games, me.games)
+// Un joueur à la fois. Ce que vous avez en commun est écrit en toutes lettres.
+function Player({ me, player }) {
+  const games = common(player.games, me.games)
   const slots = common(player.availability, me.availability)
+  const others = (player.games ?? []).filter((g) => !games.includes(g))
   const badge = plans.find((p) => p.id === player.plan && p.price !== 0)
-
-  const down = (e) => { if (disabled || !top) return; start.current = { x: e.clientX, id: e.pointerId }; e.currentTarget.setPointerCapture(e.pointerId) }
-  const move = (e) => { if (start.current) setDrag(e.clientX - start.current.x) }
-  const up = () => {
-    if (!start.current) return
-    start.current = null
-    if (Math.abs(x) > THRESHOLD) onSwipe(x > 0 ? 'like' : 'pass')
-    setDrag(null)
-  }
+  const bg = player.avatar?.topping
   return (
-    <article className={`player f-${(player.avatar ?? defaultAvatar).flavor} ${drag !== null ? 'is-dragging' : ''}`} style={{ transform: `translateX(${x}px) rotate(${x / 22}deg)` }}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} inert={!top || undefined}>
-      {x > 40 && <span className="stamp stamp-yes">Oui</span>}
-      {x < -40 && <span className="stamp stamp-no">Passe</span>}
-      <header><Avatar avatar={player.avatar} size={170} /><p className="affinity"><b>{affinity(me, player)} %</b> d'affinité</p></header>
-      <div className="player-body">
+    <article className="player" key={player.id}>
+      <div className={`player-photo bg-${toppings.includes(bg) ? bg : 'abricot'}`}><Avatar avatar={player.avatar} full size={210} /></div>
+      <div className="player-text">
         <h2>{player.username}{badge && <span className="tag">{badge.name}</span>}</h2>
-        {player.bio && <p>{player.bio}</p>}
-        <ul className="chips">{(player.games ?? []).map((g) => <li key={g} className={`chip ${shared.includes(g) ? 'is-on' : ''}`}>{g}</li>)}</ul>
-        {slots.length > 0 && <p className="player-slots"><Icon name="clock" />Libre comme toi : {slots.join(', ').toLowerCase()}</p>}
+        {player.bio && <p className="player-bio">{player.bio}</p>}
+        <p className="affinity"><b>{affinity(me, player)} %</b> d'affinité</p>
+        <dl>
+          <div><dt>Vous aimez tous les deux</dt><dd>{games.length ? <mark>{games.join(', ')}</mark> : 'À découvrir ensemble'}</dd></div>
+          {others.length > 0 && <div><dt>{player.username} joue aussi à</dt><dd>{others.join(', ')}</dd></div>}
+          {slots.length > 0 && <div><dt>Libres en même temps</dt><dd>{slots.join(', ')}</dd></div>}
+        </dl>
       </div>
     </article>
   )
@@ -127,7 +117,7 @@ export default function Duo() {
 
   return (
     <>
-      <PageHead title="Trouve ton binôme" flavor="ciel"><p>À droite si vous pourriez jouer ensemble, à gauche sinon. Personne n'est prévenu si tu passes.</p></PageHead>
+      <PageHead title="Trouver un binôme" flavor="ciel"><p>On te présente des membres qui aiment les mêmes jeux. Dis oui, ou passe au suivant : personne n'est prévenu.</p></PageHead>
       <div className="wrap page duo">
         {!allowed ? (
           <Empty title="D'abord, présente-toi" action={<Button to="/profil" size="lg">Compléter mon profil</Button>}>Pour voir les autres joueurs, il faut avoir 18 ans et accepter d'apparaître aussi. Les deux cases sont dans ton profil, sous « Trouver un binôme ».</Empty>
@@ -137,12 +127,12 @@ export default function Duo() {
               {failed || matches.error ? <LoadError /> : !deck ? <Loading /> : deck.length === 0
                 ? <Empty title="Tu as vu tout le monde" action={<Button to="/evenements" kind="ghost">Rencontrer du monde en vrai</Button>}>De nouveaux joueurs arrivent régulièrement. Repasse dans quelques jours.</Empty>
                 : <>
-                  <div className="deck">{deck.slice(0, 3).reverse().map((p) => <PlayerCard key={p.id} me={profile} player={p} top={p.id === deck[0].id} disabled={busy} onSwipe={swipe} />)}</div>
+                  <Player me={profile} player={deck[0]} />
                   <div className="deck-actions">
-                    <button type="button" className="round round-no" disabled={busy} onClick={() => swipe('pass')} aria-label={`Passer ${deck[0].username}`}><Icon name="close" size="30" /></button>
-                    <button type="button" className="round round-yes" disabled={busy} onClick={() => swipe('like')} aria-label={`Dire oui à ${deck[0].username}`}><Icon name="heart" size="34" /></button>
+                    <Button kind="ghost" size="lg" disabled={busy} onClick={() => swipe('pass')}>Passer</Button>
+                    <Button size="lg" icon="heart" className="round-yes" disabled={busy} onClick={() => swipe('like')}>Oui, on joue !</Button>
                   </div>
-                  <p className="hint center deck-keys">Au clavier : flèche gauche, flèche droite</p>
+                  <p className="hint">{deck.length > 1 ? `Encore ${deck.length - 1} ${deck.length > 2 ? 'personnes' : 'personne'} à découvrir.` : 'Dernière personne pour aujourd’hui.'}</p>
                 </>}
             </section>
             <aside className="matches">
@@ -160,7 +150,7 @@ export default function Duo() {
       {celebrate && (
         <Dialog title="C'est réciproque !" onClose={() => setCelebrate(null)}>
           <div className="celebrate">
-            <div><Avatar avatar={profile?.avatar} size={130} /><Avatar avatar={celebrate.avatar} size={130} /></div>
+            <div><Avatar avatar={profile?.avatar} full size={130} /><Avatar avatar={celebrate.avatar} full size={130} /></div>
             <p>{celebrate.username} et toi voulez jouer ensemble{common(profile.games, celebrate.games).length > 0 && <>. Commencez par <b>{common(profile.games, celebrate.games)[0]}</b></>}.</p>
             <Button size="lg" onClick={() => { setOpen(pairId(uid, celebrate.id)); setCelebrate(null) }}>Lui écrire</Button>
           </div>

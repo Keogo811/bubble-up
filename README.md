@@ -2,6 +2,8 @@
 
 Site de l'association **Bubble Up**, gaming et jeux de société à Paris 13.
 
+> **Design 2 : le club** (branche `design/2-maquette`). Le design 1, bubble tea, est sur `refonte/v2`. Les deux partagent les mêmes données, les mêmes règles Firestore et les mêmes fonctions : seul l'habillage change. On fusionne dans `main` celui que le client choisit.
+
 ## Voir le site tout de suite
 
 ```bash
@@ -28,7 +30,7 @@ npm run demo
 | Pour | Fonctions |
 |---|---|
 | Visiteurs | Accueil, programme en liste ou calendrier, page d'événement, adhésion, entreprises, contact, pages légales |
-| Membres | Réservation, agenda, profil et gobelet personnalisé, carte de fidélité, chat, binômes et messages privés, export et suppression du compte |
+| Membres | Réservation, agenda, profil et personnage en bois, carte de fidélité, chat, binômes et messages privés, export et suppression du compte |
 | Équipe | Événements et inscrits, formules des membres, rôles, modération, demandes reçues, idées proposées |
 
 ## Modifier sans toucher au code
@@ -52,6 +54,13 @@ firestore.rules  Règles de sécurité
 ```
 
 Les pages n'appellent jamais Firebase directement : elles passent par `api` (`src/services`).
+
+## Les images
+
+Les scènes de `public/img` sont des rendus 3D faits pour le site, chacune de jour et de soir. Leurs sources sont dans `design/maquette` : un petit moteur de rendu en C et la description de la scène en Python. Rien à lancer pour utiliser le site ; c'est utile seulement pour changer le décor.
+
+- `src/components/Club.jsx` : la maquette de l'accueil. Les personnages sont des images découpées, ce qui permet de les animer.
+- Les animations s'arrêtent hors de l'écran, et disparaissent si le visiteur a demandé moins de mouvement.
 
 ## Équipe et droits
 
@@ -77,4 +86,4 @@ Avant l'ouverture au public :
 
 ## Crédits
 
-Polices Bagel Fat One et Figtree, licence OFL (`public/fonts/`). Illustrations originales.
+Polices Grandstander et Atkinson Hyperlegible Next, licence OFL (`public/fonts/`). La maquette 3D et les personnages sont originaux, calculés pour ce site.

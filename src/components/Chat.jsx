@@ -78,11 +78,11 @@ export default function Chat() {
     <aside className={`chat ${open ? 'is-open' : ''}`} aria-label="Chat de la communauté">
       {open && (
         <section className="chat-window">
-          <header><h2>Le comptoir</h2><p>Le chat de toute la communauté</p><IconButton icon="close" label="Fermer le chat" onClick={() => setOpen(false)} /></header>
+          <header><h2>Le chat du club</h2><p>Tous les membres le voient</p><IconButton icon="close" label="Fermer le chat" onClick={() => setOpen(false)} /></header>
           {chat.error ? <LoadError /> : chat.loading ? <Loading /> : (
             <Thread
               messages={chat.data} me={uid} authorOf={(m) => m.userName ?? 'Membre'}
-              empty={<Empty title="Le comptoir est vide">Dis bonjour, quelqu'un finira par répondre.</Empty>}
+              empty={<Empty title="Personne n'a encore écrit">Dis bonjour, quelqu'un finira par répondre.</Empty>}
               actions={(m, mine) => (
                 <span className="msg-actions">
                   {!mine && <IconButton icon="flag" label="Signaler ce message" onClick={() => setReported(m)} />}
@@ -92,7 +92,7 @@ export default function Chat() {
             />
           )}
           {profile?.username
-            ? <Composer onSend={send} disabled={busy || waiting} placeholder="Écris au comptoir" />
+            ? <Composer onSend={send} disabled={busy || waiting} placeholder="Écris à tout le monde" />
             : <p className="chat-note"><Link to="/profil" onClick={() => setOpen(false)}>Choisis un pseudo</Link> pour écrire ici.</p>}
         </section>
       )}

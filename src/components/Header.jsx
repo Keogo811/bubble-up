@@ -39,8 +39,8 @@ export default function Header() {
         </nav>
         <div className="header-end">
           {ready && (user
-            ? <Link to="/profil" className="me"><Avatar avatar={profile?.avatar} size={40} /><span>{profile?.username ?? 'Mon profil'}</span></Link>
-            : <Button to="/connexion" size="sm">Connexion</Button>)}
+            ? <Link to="/profil" className="me"><Avatar avatar={profile?.avatar} size={46} /><span>{profile?.username ?? 'Mon profil'}</span></Link>
+            : <Button to="/connexion" size="sm" kind="ghost">Connexion</Button>)}
           <IconButton className="burger" icon={open ? 'close' : 'menu'} label={open ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)} />
         </div>
       </div>

@@ -1,7 +1,6 @@
-import PlanCard from '../components/PlanCard'
+import PlanList from '../components/PlanCard'
 import { Button, PageHead } from '../components/ui'
 import { useTitle } from '../lib/hooks'
-import { plans } from '../config/site'
 
 const questions = [
   ['Comment se passe le paiement ?', "Le site ne garde aucune donnée bancaire. Tu paies sur la page sécurisée de notre partenaire, puis l'équipe active ta formule."],
@@ -13,11 +12,11 @@ export default function Membership() {
   useTitle('Adhésion')
   return (
     <>
-      <PageHead title="Choisis ta taille" flavor="litchi"><p>Les événements restent ouverts à tout le monde. L'adhésion aide l'asso à acheter des jeux, louer des salles et en organiser plus.</p></PageHead>
+      <PageHead title="Adhérer au club" scene="groupe-jour" flavor="ciel"><p>Les événements restent ouverts à tout le monde. L'adhésion aide l'asso à acheter des jeux, louer des salles et en organiser plus.</p></PageHead>
       <div className="wrap page">
-        <div className="plans">{plans.map((p) => <PlanCard key={p.id} plan={p} />)}</div>
+        <PlanList />
         <section className="faq section">
-          <h2>Bon à savoir</h2>
+          <div><h2>Bon à savoir</h2></div>
           <div>{questions.map(([q, a]) => <details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}
             <p className="faq-more">Une autre question ? <Button to="/contact" kind="ghost" size="sm">Nous écrire</Button></p></div>
         </section>

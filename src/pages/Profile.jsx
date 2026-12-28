@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Avatar from '../components/Avatar'
-import EventCard from '../components/EventCard'
+import EventRow from '../components/EventCard'
 import Icon from '../components/Icon'
 import ProfileForm from '../components/ProfileForm'
 import { Button, Dialog, Empty, Field, Loading, useAction } from '../components/ui'
 import { api } from '../services'
+import { toppings } from '../config/catalog'
 import { features, plans } from '../config/site'
 import { useAuth } from '../context/Auth'
 import { downloadFile } from '../lib/calendar'
@@ -22,8 +23,8 @@ function Loyalty({ count }) {
   return (
     <section className="loyalty" aria-label="Carte de fidélité">
       <h2>Carte de fidélité</h2>
-      <p>{count === 0 ? 'Une perle par événement où tu viens.' : left === 0 ? 'Carte pleine, bravo !' : `Encore ${left} ${left > 1 ? 'événements' : 'événement'} pour la remplir.`}</p>
-      <div role="img" aria-label={`${filled} perles sur ${STAMPS}`}>{Array.from({ length: STAMPS }, (_, i) => <i key={i} className={i < filled ? 'is-full' : ''} />)}</div>
+      <p>{count === 0 ? 'Un tampon par événement où tu viens.' : left === 0 ? 'Carte pleine, bravo !' : `Encore ${left} ${left > 1 ? 'événements' : 'événement'} pour la remplir.`}</p>
+      <div role="img" aria-label={`${filled} tampons sur ${STAMPS}`}>{Array.from({ length: STAMPS }, (_, i) => <i key={i} className={i < filled ? 'is-full' : ''} />)}</div>
     </section>
   )
 }
@@ -66,8 +67,8 @@ export default function Profile() {
   return (
     <div className="wrap page profile">
       <aside className="profile-side">
-        <section className={`member-card f-${profile?.avatar?.flavor ?? 'mangue'}`}>
-          <Avatar avatar={profile?.avatar} size={132} />
+        <section className={`member-card bg-${toppings.includes(profile?.avatar?.topping) ? profile.avatar.topping : 'abricot'}`}>
+          <Avatar avatar={profile?.avatar} full size={150} />
           <h1>{profile?.username ?? 'Bienvenue'}</h1>
           {features.membership && <p className="plan-badge">{plan.name}{profile?.planUntil && <small>jusqu'au {formatDate(profile.planUntil).toLowerCase()}</small>}</p>}
         </section>
@@ -84,7 +85,7 @@ export default function Profile() {
       <div className="profile-main">
         <section>
           <div className="section-head"><h2>Mes prochains événements</h2></div>
-          {loading ? <Loading /> : coming.length ? <div className="cards cards-2">{coming.map((e) => <EventCard key={e.id} event={e} />)}</div> : <Empty title="Rien de réservé" action={<Button to="/evenements">Voir le programme</Button>}>Choisis ta prochaine soirée.</Empty>}
+          {loading ? <Loading /> : coming.length ? <div className="events">{coming.map((e) => <EventRow key={e.id} event={e} />)}</div> : <Empty title="Rien de réservé" action={<Button to="/evenements">Voir le programme</Button>}>Choisis ta prochaine soirée.</Empty>}
         </section>
         <ProfileForm key={`${user.uid}-${profile ? 'old' : 'new'}`} uid={user.uid} profile={profile} />
       </div>

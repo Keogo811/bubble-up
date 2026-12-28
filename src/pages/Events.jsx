@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import EventCard from '../components/EventCard'
+import EventRow from '../components/EventCard'
 import Icon from '../components/Icon'
 import ProposalDialog from '../components/ProposalDialog'
 import { Button, Empty, IconButton, LoadError, Loading, PageHead } from '../components/ui'
 import { categories, categoryById } from '../config/catalog'
 import { features } from '../config/site'
 import { useAuth } from '../context/Auth'
-import { formatDate, formatTime, toKey, todayKey } from '../lib/dates'
+import { formatDate, formatTime, parseDate, toKey, todayKey } from '../lib/dates'
 import { useEvents } from '../lib/events'
 import { useTitle } from '../lib/hooks'
 
@@ -67,15 +67,16 @@ export default function Events() {
   const keep = (e) => (!type || e.category === type) && (!needle || `${e.title} ${e.description} ${e.location}`.toLowerCase().includes(needle))
   const shown = upcoming.filter(keep)
   const shownPast = past.filter(keep)
+  const months = shown.reduce((map, e) => { const d = parseDate(e.date); const k = d ? monthTitle.format(d) : 'date à venir'; (map[k] ??= []).push(e); return map }, {})
 
   return (
     <>
-      <PageHead title="Événements" flavor="mangue"><p>Tout ce qui se joue ces prochaines semaines. Réserve ta place, on s'occupe du reste.</p></PageHead>
+      <PageHead title="Événements" scene="societe-soir" flavor="abricot"><p>Tout ce qui se joue ces prochaines semaines. Réserve ta place, on s'occupe du reste.</p></PageHead>
       <div className="wrap page">
         <div className="filters">
           <div className="chips" role="group" aria-label="Type d'événement">
             <button type="button" className={`chip ${!type ? 'is-on' : ''}`} aria-pressed={!type} onClick={() => set('type', '')}>Tout</button>
-            {categories.map((c) => <button key={c.id} type="button" className={`chip f-${c.flavor} ${type === c.id ? 'is-on' : ''}`} aria-pressed={type === c.id} onClick={() => set('type', type === c.id ? '' : c.id)}><Icon name={c.icon} />{c.label}</button>)}
+            {categories.map((c) => <button key={c.id} type="button" className={`chip f-${c.flavor} ${type === c.id ? 'is-on' : ''}`} aria-pressed={type === c.id} onClick={() => set('type', type === c.id ? '' : c.id)}>{c.label}</button>)}
           </div>
           <label className="search"><Icon name="search" /><span className="sr-only">Chercher un événement</span><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Chercher" /></label>
           <div className="seg" role="group" aria-label="Affichage">
@@ -86,15 +87,14 @@ export default function Events() {
         {error ? <LoadError /> : loading ? <Loading /> : view === 'calendrier' ? <Calendar events={all.filter(keep)} /> : (
           <>
             {shown.length
-              ? <div className="cards">{shown.map((e) => <EventCard key={e.id} event={e} heading="h2" />)}</div>
+              ? Object.entries(months).map(([m, list]) => <section key={m} className="month"><h2>{m}</h2><div className="events">{list.map((e) => <EventRow key={e.id} event={e} />)}</div></section>)
               : <Empty title="Rien de prévu ici" action={(type || search) && <Button kind="ghost" onClick={() => { setSearch(''); set('type', '') }}>Voir tous les événements</Button>}>{type || search ? 'Aucun événement à venir ne correspond à ta recherche.' : 'Le prochain programme arrive bientôt.'}</Empty>}
-            {shownPast.length > 0 && <details className="past"><summary>Événements passés ({shownPast.length})<Icon name="plus" /></summary><div className="cards">{shownPast.map((e) => <EventCard key={e.id} event={e} />)}</div></details>}
+            {shownPast.length > 0 && <details className="past"><summary>Événements passés ({shownPast.length})<Icon name="plus" /></summary><div className="events">{shownPast.map((e) => <EventRow key={e.id} event={e} />)}</div></details>}
           </>
         )}
 
         {features.proposals && (
           <aside className="propose">
-            <Icon name="bulb" size="44" />
             <div><h2>Il manque ton jeu ?</h2><p>Propose un événement. L'équipe lit tout et te répond.</p></div>
             {user ? <Button onClick={() => setProposing(true)}>Proposer une idée</Button> : <Button to="/connexion?suite=%2Fevenements">Proposer une idée</Button>}
           </aside>

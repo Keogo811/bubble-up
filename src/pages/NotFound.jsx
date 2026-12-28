@@ -3,5 +3,5 @@ import { useTitle } from '../lib/hooks'
 
 export default function NotFound() {
   useTitle('Page introuvable')
-  return <div className="wrap page"><Empty title="Cette page a été bue" action={<Button to="/">Retour à l'accueil</Button>}>Le lien est cassé ou la page n'existe plus.</Empty></div>
+  return <div className="wrap page"><Empty title="Le chat a dû la cacher" action={<Button to="/">Retour à l'accueil</Button>}>Cette page n'existe pas, ou plus.</Empty></div>
 }

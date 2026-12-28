@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useId, useMemo, useR
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { errorText } from '../services'
+import { img } from '../lib/images'
 
 // ── Petits messages en bas de l'écran ─────────────────────────────────────────
 const ToastContext = createContext(() => {})
@@ -128,32 +129,24 @@ export function Confirm({ title, children, action, danger = true, busy, onConfir
 export function Empty({ title, children, action }) {
   return (
     <div className="empty">
-      <svg viewBox="0 0 120 120" width="104" height="104" aria-hidden="true"><path d="m66 34 9-30" stroke="var(--litchi)" strokeWidth="9" strokeLinecap="round" /><path d="M28 38h64l-8 68a9 9 0 0 1-9 8H45a9 9 0 0 1-9-8Z" fill="var(--soft)" /><rect x="22" y="30" width="76" height="13" rx="6.5" fill="var(--ink)" /><circle cx="50" cy="70" r="4" fill="var(--ink)" /><circle cx="70" cy="70" r="4" fill="var(--ink)" /><path d="M54 82c3-3 9-3 12 0" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" fill="none" /></svg>
-      <h3>{title}</h3>
-      {children && <p>{children}</p>}
-      {action}
+      <img src={img('chat-jour')} alt="" width="240" height="140" loading="lazy" />
+      <div><h3>{title}</h3>{children && <p>{children}</p>}{action}</div>
     </div>
   )
 }
 
-export function Loading({ label = 'Chargement' }) {
-  return <div className="loading" role="status"><i /><i /><i /><span className="sr-only">{label}</span></div>
+export function Loading({ label = 'Un instant' }) {
+  return <p className="loading" role="status"><i /><i /><i /><span>{label}</span></p>
 }
 
 export function LoadError() {
-  return <Empty title="Impossible de charger cette partie" action={<Button kind="ghost" onClick={() => window.location.reload()}>Recharger la page</Button>}>Vérifie ta connexion, puis réessaie.</Empty>
+  return <Empty title="Cette partie ne s'affiche pas" action={<Button kind="ghost" onClick={() => window.location.reload()}>Recharger la page</Button>}>Vérifie ta connexion, puis réessaie.</Empty>
 }
 
-export function PageHead({ title, children, flavor = 'mangue' }) {
+export function PageHead({ title, children, scene, flavor = 'abricot' }) {
   return (
-    <header className={`page-head f-${flavor}`}>
-      <div className="wrap"><h1>{title}</h1>{children}</div>
-      <Wave />
+    <header className={`page-head bg-${flavor} ${scene ? 'has-scene' : ''}`}>
+      <div className="wrap"><div><h1>{title}</h1>{children}</div>{scene && <img src={img(scene)} alt="" />}</div>
     </header>
   )
-}
-
-// Le bord liquide entre deux aplats de couleur.
-export function Wave({ className = '' }) {
-  return <svg className={`wave ${className}`} viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46c130-46 250-46 390-12s250 44 400 14 240-54 380-30 190 34 270 10v62H0Z" /></svg>
 }

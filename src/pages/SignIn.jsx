@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import Avatar from '../components/Avatar'
 import { Button, Field, useAction } from '../components/ui'
 import { api, errorText, isDemo } from '../services'
 import { LIMITS } from '../config/catalog'
 import { useAuth } from '../context/Auth'
 import { hasBlockedWord } from '../lib/moderation'
 import { useTitle } from '../lib/hooks'
+import { img } from '../lib/images'
 
-const titles = { connexion: 'Content de te revoir', inscription: 'Bienvenue au comptoir', oubli: 'Mot de passe oublié' }
+const titles = { connexion: 'Content de te revoir', inscription: 'Bienvenue au club', oubli: 'Mot de passe oublié' }
 
 export default function SignIn() {
   const { user } = useAuth()
@@ -48,7 +48,7 @@ export default function SignIn() {
 
   return (
     <div className="auth">
-      <div className="auth-side" aria-hidden="true">{[['mangue', 'malin', 'paille'], ['ciel', 'clin', 'casque'], ['menthe', 'zen', 'fleur'], ['litchi', 'surpris', 'couronne']].map(([flavor, face, topping]) => <Avatar key={flavor} avatar={{ flavor, face, topping }} size={190} />)}</div>
+      <div className="auth-side" aria-hidden="true"><img src={img('societe-soir')} alt="" /></div>
       <div className="auth-main">
         {mode === 'envoye' ? (
           <div className="auth-box stack"><h1>Regarde tes emails</h1><p>Si un compte existe pour <b>{form.email}</b>, un lien pour changer de mot de passe vient de partir. Pense aux indésirables.</p><Button kind="ghost" onClick={() => change('connexion')}>Retour à la connexion</Button></div>

@@ -8,7 +8,7 @@ import Icon from './Icon'
 
 export function DateBadge({ date }) {
   if (!parseDate(date)) return null
-  return <span className="date-badge"><small>{dayName(date)}</small><b>{dayNumber(date)}</b><small>{monthName(date)}</small></span>
+  return <span className="date"><small>{dayName(date)}</small><b>{dayNumber(date)}</b><small>{monthName(date)}</small></span>
 }
 
 export function SpotsTag({ event }) {
@@ -18,18 +18,20 @@ export function SpotsTag({ event }) {
   return <span className={`tag ${kind}`}>{spotsLabel(event)}</span>
 }
 
-export default function EventCard({ event, heading: Heading = 'h3' }) {
+// Une ligne par événement : l'image, la date, l'essentiel, les places.
+export default function EventRow({ event, heading: Heading = 'h3' }) {
   const { myEvents } = useAuth()
   const category = categoryById(event.category)
   return (
-    <article className={`event-card f-${category.flavor} ${event.cancelled ? 'is-cancelled' : ''}`}>
-      <div className="event-card-art"><EventArt category={event.category} /><DateBadge date={event.date} /></div>
-      <div className="event-card-body">
-        <p className="event-card-meta"><span className="flavor-text">{category.label}</span>{relativeDay(event.date) && <b>{relativeDay(event.date)}</b>}</p>
+    <article className={`event ${event.cancelled ? 'is-cancelled' : ''}`}>
+      <div className="event-photo"><EventArt category={event.category} time={event.time} /></div>
+      <DateBadge date={event.date} />
+      <div className="event-text">
         <Heading><Link to={`/evenements/${event.id}`}>{event.title}</Link></Heading>
-        <p className="muted">{[formatHours(event), event.location].filter(Boolean).join(' · ')}</p>
-        <p className="event-card-foot"><SpotsTag event={event} />{myEvents.has(event.id) && <span className="tag tag-mine"><Icon name="check" />{isPast(event) ? "J'y étais" : 'Inscrit'}</span>}</p>
+        <p>{[relativeDay(event.date), formatHours(event), event.location].filter(Boolean).join(' · ')}</p>
+        <p className="event-kind">{category.label}</p>
       </div>
+      <p className="event-end"><SpotsTag event={event} />{myEvents.has(event.id) && <span className="tag tag-mine"><Icon name="check" />{isPast(event) ? "J'y étais" : 'Inscrit'}</span>}</p>
     </article>
   )
 }
