@@ -1,137 +1,78 @@
-import { useState, useEffect } from 'react'
-import { Routes, Route, Link, useNavigate } from 'react-router-dom'
-import { db, auth } from './firebase'
-import { collection, getDocs } from 'firebase/firestore'
-import { onAuthStateChanged, signOut } from 'firebase/auth'
-import EventDetails from './EventDetails'
-import Auth from './Auth'
-import Profile from './Profile'
-import Admin from './Admin'
-import Swipe from './Swipe'
-import Chat from './Chat'
-import './App.css'
+import { lazy, Suspense, useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { features } from './config/site'
+import { useAuth } from './context/Auth'
+import Header from './components/Header'
+import Footer from './components/Footer'
+import Chat from './components/Chat'
+import DemoBar from './components/DemoBar'
+import { Loading } from './components/ui'
+import Home from './pages/Home'
+import Events from './pages/Events'
+import EventPage from './pages/EventPage'
+import NotFound from './pages/NotFound'
 
-const ADMIN_EMAIL = "hkingkeoman@gmail.com" // ⚠️ REMPLACE PAR TON EMAIL
+const Membership = lazy(() => import('./pages/Membership'))
+const Duo = lazy(() => import('./pages/Duo'))
+const About = lazy(() => import('./pages/About'))
+const Business = lazy(() => import('./pages/Business'))
+const Contact = lazy(() => import('./pages/Contact'))
+const SignIn = lazy(() => import('./pages/SignIn'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Admin = lazy(() => import('./pages/Admin'))
+const Legal = lazy(() => import('./pages/Legal'))
 
-function Home() {
-  const [events, setEvents] = useState([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "events"))
-        const eventsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
-        setEvents(eventsData)
-      } catch (error) {
-        console.error("Erreur lors de la récupération :", error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchEvents()
-  }, [])
-
-  return (
-    <main className="main-content">
-      <section className="hero">
-        <h2>Bienvenue sur Bubble Up 🌴🎮</h2>
-        <p>L'association gaming et ludique du 13ème arrondissement.</p>
-        <div className="stats-container">
-          <div className="stat-card"><h3>150+</h3><p>Membres</p></div>
-          <div className="stat-card"><h3>12</h3><p>Événements / mois</p></div>
-          <div className="stat-card"><h3>3</h3><p>Niveaux d'abonnement</p></div>
-        </div>
-      </section>
-
-      <section className="calendar-section">
-        <h2>Prochains Événements</h2>
-        {loading ? <p>Chargement des événements...</p> : (
-          <div className="events-list">
-            {events.map(event => (
-              <Link to={`/event/${event.id}`} key={event.id} className="event-card-link">
-                <div className="event-card">
-                  <h3>{event.title}</h3>
-                  <p className="event-date">📅 {event.date}</p>
-                  <p>{event.description}</p>
-                  <p className="event-location">📍 {event.location}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-    </main>
-  )
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return null
 }
 
-function App() {
-  const [user, setUser] = useState(null)
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser)
-    })
-    return () => unsubscribe()
-  }, [])
-
-  const handleLogout = async () => {
-    await signOut(auth)
-    navigate('/')
-  }
-
-  const isAdmin = user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-
-  return (
-    <div className="app-container">
-      {/* --- ARRIÈRE-PLAN ANIMÉ --- */}
-      <div className="bg-lights">
-        <div className="orb orb-pink"></div>
-        <div className="orb orb-blue"></div>
-        <div className="orb orb-green"></div>
-        <div className="orb orb-orange"></div>
-      </div>
-      <div className="bg-emojis">
-        <span className="floating-emoji e1">🎮</span>
-        <span className="floating-emoji e2">🌴</span>
-        <span className="floating-emoji e3">🕹️</span>
-        <span className="floating-emoji e4">🥤</span>
-        <span className="floating-emoji e5">👾</span>
-        <span className="floating-emoji e6">🎲</span>
-        <span className="floating-emoji e7">🎧</span>
-      </div>
-
-      <header className="header">
-        <Link to="/" className="logo" style={{textDecoration: 'none'}}>Bubble Up 🥤</Link>
-        <nav>
-          {user ? (
-            <div className="user-info">
-              <Link to="/swipe" className="profile-link">Jouer 🕹️</Link>
-              <Link to="/profile" className="profile-link">Mon Profil</Link>
-              {isAdmin && <Link to="/admin" className="profile-link admin-link">Admin</Link>}
-              <button className="btn-login" onClick={handleLogout}>Déconnexion</button>
-            </div>
-          ) : (
-            <Link to="/auth">
-              <button className="btn-login">Connexion</button>
-            </Link>
-          )}
-        </nav>
-      </header>
-
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/event/:id" element={<EventDetails />} />
-        <Route path="/auth" element={<Auth />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/swipe" element={<Swipe />} />
-      </Routes>
-
-      <Chat />
-    </div>
-  )
+function Private({ children }) {
+  const { ready, user, profileReady } = useAuth()
+  const { pathname } = useLocation()
+  if (!ready || (user && !profileReady)) return <Loading />
+  return user ? children : <Navigate to={`/connexion?suite=${encodeURIComponent(pathname)}`} replace />
 }
 
-export default App
+const OldEvent = () => <Navigate to={`/evenements/${useParams().id}`} replace />
+
+export default function App() {
+  return (
+    <>
+      <a className="skip" href="#contenu">Aller au contenu</a>
+      <ScrollToTop />
+      <DemoBar />
+      <Header />
+      <main id="contenu" tabIndex="-1">
+        <Suspense fallback={<Loading />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/evenements" element={<Events />} />
+            <Route path="/evenements/:id" element={<EventPage />} />
+            {features.membership && <Route path="/adhesion" element={<Membership />} />}
+            {features.duo && <Route path="/binome" element={<Private><Duo /></Private>} />}
+            {features.business && <Route path="/entreprises" element={<Business />} />}
+            <Route path="/asso" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/connexion" element={<SignIn />} />
+            <Route path="/profil" element={<Private><Profile /></Private>} />
+            <Route path="/equipe" element={<Private><Admin /></Private>} />
+            <Route path="/charte" element={<Legal page="charte" />} />
+            <Route path="/mentions-legales" element={<Legal page="mentions" />} />
+            <Route path="/confidentialite" element={<Legal page="confidentialite" />} />
+            {/* Adresses de la première version */}
+            <Route path="/event/:id" element={<OldEvent />} />
+            <Route path="/auth" element={<Navigate to="/connexion" replace />} />
+            <Route path="/profile" element={<Navigate to="/profil" replace />} />
+            <Route path="/swipe" element={<Navigate to="/binome" replace />} />
+            <Route path="/admin" element={<Navigate to="/equipe" replace />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <Footer />
+      {features.chat && <Chat />}
+    </>
+  )
+}
