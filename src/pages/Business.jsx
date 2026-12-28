@@ -1,4 +1,5 @@
 import EventArt from '../components/EventArt'
+import { chapter } from '../components/Header'
 import RequestForm from '../components/RequestForm'
 import { PageHead } from '../components/ui'
 import { useTitle } from '../lib/hooks'
@@ -13,14 +14,9 @@ export default function Business() {
   useTitle('Entreprises')
   return (
     <>
-      <PageHead title="Vos équipes méritent mieux qu'un bowling" flavor="taro"><p>{"Séminaire, afterwork ou arbre de Noël : nous venons avec les jeux, le matériel et l'animation."}</p></PageHead>
-      <div className="wrap page">
-        <div className="offers">{offers.map((o) => <article key={o.title}><EventArt category={o.art} /><h2>{o.title}</h2><p>{o.text}</p></article>)}</div>
-        <section className="biz-form">
-          <div><h2>Parlez-nous de votre projet</h2><p>Dites-nous combien vous êtes et ce que vous imaginez. Nous revenons vers vous avec une proposition et un devis.</p></div>
-          <RequestForm type="entreprise" business submitLabel="Demander un devis" />
-        </section>
-      </div>
+      <PageHead n={chapter('/entreprises')} title="Entreprises"><p>Séminaire, afterwork ou arbre de Noël : nous venons avec les jeux, le matériel et des gens qui savent expliquer les règles.</p></PageHead>
+      <ul className="offers">{offers.map((o) => <li key={o.title}><EventArt category={o.art} /><div><h2>{o.title}</h2><p>{o.text}</p></div></li>)}</ul>
+      <section className="ask"><div><h2>Parlez-nous de votre projet</h2><p>Dites-nous combien vous êtes et ce que vous imaginez. Nous revenons vers vous avec une proposition et un devis.</p></div><RequestForm type="entreprise" business submitLabel="Demander un devis" /></section>
     </>
   )
 }

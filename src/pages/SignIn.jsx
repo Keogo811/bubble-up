@@ -8,7 +8,9 @@ import { useAuth } from '../context/Auth'
 import { hasBlockedWord } from '../lib/moderation'
 import { useTitle } from '../lib/hooks'
 
-const titles = { connexion: 'Content de te revoir', inscription: 'Bienvenue au comptoir', oubli: 'Mot de passe oublié' }
+const titles = { connexion: 'Reprendre la partie', inscription: 'Nouvelle fiche', oubli: 'Mot de passe oublié' }
+
+const sample = [{ flavor: 'mangue', face: 'canard', topping: 'uni' }, { flavor: 'ciel', face: 'comete', topping: 'bande' }, { flavor: 'menthe', face: 'theiere', topping: 'cadre' }, { flavor: 'litchi', face: 'escargot', topping: 'coin' }, { flavor: 'taro', face: 'pieuvre', topping: 'damier' }, { flavor: 'blanc', face: 'cle', topping: 'rayures' }]
 
 export default function SignIn() {
   const { user } = useAuth()
@@ -48,7 +50,7 @@ export default function SignIn() {
 
   return (
     <div className="auth">
-      <div className="auth-side" aria-hidden="true">{[['mangue', 'malin', 'paille'], ['ciel', 'clin', 'casque'], ['menthe', 'zen', 'fleur'], ['litchi', 'surpris', 'couronne']].map(([flavor, face, topping]) => <Avatar key={flavor} avatar={{ flavor, face, topping }} size={190} />)}</div>
+      <div className="auth-side" aria-hidden="true">{sample.map((a) => <Avatar key={a.face} avatar={a} size={130} />)}</div>
       <div className="auth-main">
         {mode === 'envoye' ? (
           <div className="auth-box stack"><h1>Regarde tes emails</h1><p>Si un compte existe pour <b>{form.email}</b>, un lien pour changer de mot de passe vient de partir. Pense aux indésirables.</p><Button kind="ghost" onClick={() => change('connexion')}>Retour à la connexion</Button></div>

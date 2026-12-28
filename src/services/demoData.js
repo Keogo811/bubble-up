@@ -9,7 +9,7 @@ const nextWeekday = (day, weeks = 0) => { const now = new Date(); return addDays
 export function createDemoData() {
   const min = (n) => Date.now() - n * 6e4
   const events = [
-    { id: 'kart', title: 'Tournoi Mario Kart, coupe Mangue', category: 'jeux-video', date: nextWeekday(5), time: '19:00', endTime: '22:30', capacity: 32, registeredCount: 27, level: 'tous',
+    { id: 'kart', title: 'Tournoi Mario Kart, coupe du 13e', category: 'jeux-video', date: nextWeekday(5), time: '19:00', endTime: '22:30', capacity: 32, registeredCount: 27, level: 'tous',
       description: "Quatre écrans, des poules de quatre joueurs, puis une finale devant tout le monde.\n\nManettes fournies. Tu peux apporter la tienne si tu as tes habitudes.\n\nArrive un quart d'heure avant pour les tirages au sort." },
     { id: 'societe', title: 'Soirée jeux de société', category: 'societe', date: nextWeekday(3), time: '18:30', endTime: '23:00', capacity: 40, registeredCount: 18, level: 'debutant',
       description: "Une trentaine de boîtes sur les étagères, du jeu de cinq minutes à la partie de deux heures.\n\nVenir seul est une bonne idée : on compose les tables à l'arrivée et on explique toutes les règles." },
@@ -25,20 +25,20 @@ export function createDemoData() {
       description: "Les tuiles, les combinaisons, une première partie complète. À la fin, tu peux jouer avec les habitués du quartier." },
     { id: 'passe1', title: "Grande soirée de l'automne", category: 'societe', date: addDays(-16), time: '18:00', capacity: 60, registeredCount: 52, level: 'tous', description: 'Tournois express, buffet partagé et tombola.' },
     { id: 'passe2', title: 'Tournoi Tekken', category: 'jeux-video', date: addDays(-30), time: '19:00', capacity: 24, registeredCount: 22, level: 'tous', description: 'Double élimination, casteurs bénévoles au micro.' },
-  ].map((e) => ({ location: 'Local Bubble Up, Paris 13e', cancelled: false, createdAt: min(9000), ...e }))
+  ].map((e) => ({ location: 'Local Bubble Up', cancelled: false, createdAt: min(9000), ...e }))
 
   return {
     session: null,
     accounts: [{ uid: 'demo-membre', email: 'camille@exemple.fr' }, { uid: 'demo-admin', email: 'admin@exemple.fr', owner: true }],
     profiles: [
-      person('demo-membre', 'Camille', 'litchi', 'sourire', 'casque', ['Mario Kart', 'Skyjo', 'Zelda'], 'Je découvre les jeux de société, et je ne lâche jamais la première place à Mario Kart.', { availability: ['Soirs de semaine', 'Samedi'], lookingFor: ['Venir à un événement', 'Jouer en ligne'], plan: 'habitue', planUntil: addDays(120) }),
-      person('demo-admin', "L'équipe", 'mangue', 'cool', 'couronne', ['Catan'], "Compte de l'équipe Bubble Up.", { discoverable: false, plan: 'pilier' }),
-      person('p1', 'Ludo_Sip', 'mangue', 'malin', 'paille', ['Mario Kart', 'Among Us', 'Skyjo'], 'Partant pour tout ce qui se joue à plus de quatre.', { availability: ['Soirs de semaine', 'Samedi'], lookingFor: ['Venir à un événement'], likesBack: true, plan: 'pilier' }),
-      person('p2', 'Jeanne', 'menthe', 'zen', 'fleur', ['Warhammer', 'League of Legends', 'Dixit'], "Je peins plus de figurines que je n'en joue. Je cherche quelqu'un pour changer ça.", { availability: ['Dimanche'], lookingFor: ['Apprendre un jeu'] }),
-      person('p3', 'Marc', 'ciel', 'clin', 'casque', ['Zelda', 'Smash Bros', 'Mario Kart'], 'Main Kirby, sans honte.', { availability: ['Soirs de semaine'], lookingFor: ['Équipe de tournoi', 'Jouer en ligne'], likesBack: true, plan: 'habitue' }),
-      person('p4', 'Sarah', 'peche', 'surpris', 'palmier', ['Mario Kart', 'Animal Crossing', 'Skyjo'], 'Mon île a cinq étoiles, ma cuisine un peu moins.', { availability: ['Samedi', 'Dimanche'], lookingFor: ['Venir à un événement', 'Jouer en ligne'], likesBack: true }),
-      person('p5', 'Tran', 'taro', 'cool', 'couronne', ['Mah-jong', 'Street Fighter', 'Échecs'], "J'ai appris le mah-jong avec ma grand-mère. Elle gagne encore.", { availability: ['Mercredi après-midi', 'Samedi'], lookingFor: ['Apprendre un jeu'] }),
-      person('p6', 'Inès', 'litchi', 'sourire', 'aucun', ['Donjons & Dragons', 'Zelda', 'Codenames'], 'Barde de niveau 7 à la recherche de sa table.', { availability: ['Soirs de semaine'], lookingFor: ['Partie de jeu de rôle'], likesBack: true }),
+      person('demo-membre', 'Camille', 'litchi', 'champignon', 'bande', ['Mario Kart', 'Skyjo', 'Zelda'], 'Je découvre les jeux de société, et je ne lâche jamais la première place à Mario Kart.', { availability: ['Soirs de semaine', 'Samedi'], lookingFor: ['Venir à un événement', 'Jouer en ligne'], plan: 'habitue', planUntil: addDays(120) }),
+      person('demo-admin', "L'équipe", 'mangue', 'pieuvre', 'damier', ['Catan'], "Compte de l'équipe Bubble Up.", { discoverable: false, plan: 'pilier' }),
+      person('p1', 'Ludo_Sip', 'mangue', 'canard', 'uni', ['Mario Kart', 'Among Us', 'Skyjo'], 'Partant pour tout ce qui se joue à plus de quatre.', { availability: ['Soirs de semaine', 'Samedi'], lookingFor: ['Venir à un événement'], likesBack: true, plan: 'pilier' }),
+      person('p2', 'Jeanne', 'menthe', 'theiere', 'cadre', ['Warhammer', 'League of Legends', 'Dixit'], "Je peins plus de figurines que je n'en joue. Je cherche quelqu'un pour changer ça.", { availability: ['Dimanche'], lookingFor: ['Apprendre un jeu'] }),
+      person('p3', 'Marc', 'ciel', 'comete', 'bande', ['Zelda', 'Smash Bros', 'Mario Kart'], 'Main Kirby, sans honte.', { availability: ['Soirs de semaine'], lookingFor: ['Équipe de tournoi', 'Jouer en ligne'], likesBack: true, plan: 'habitue' }),
+      person('p4', 'Sarah', 'peche', 'escargot', 'coin', ['Mario Kart', 'Animal Crossing', 'Skyjo'], 'Mon île a cinq étoiles, ma cuisine un peu moins.', { availability: ['Samedi', 'Dimanche'], lookingFor: ['Venir à un événement', 'Jouer en ligne'], likesBack: true }),
+      person('p5', 'Tran', 'taro', 'pieuvre', 'damier', ['Mah-jong', 'Street Fighter', 'Échecs'], "J'ai appris le mah-jong avec ma grand-mère. Elle gagne encore.", { availability: ['Mercredi après-midi', 'Samedi'], lookingFor: ['Apprendre un jeu'] }),
+      person('p6', 'Inès', 'litchi', 'cle', 'rayures', ['Donjons & Dragons', 'Zelda', 'Codenames'], 'Barde de niveau 7 à la recherche de sa table.', { availability: ['Soirs de semaine'], lookingFor: ['Partie de jeu de rôle'], likesBack: true }),
     ],
     events,
     registrations: [

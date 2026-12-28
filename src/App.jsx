@@ -37,13 +37,20 @@ function Private({ children }) {
 
 const OldEvent = () => <Navigate to={`/evenements/${useParams().id}`} replace />
 
+// Chaque chapitre est imprimé sur un papier d'une autre couleur.
+const papers = { '/': 'menthe', '/evenements': 'mangue', '/binome': 'litchi', '/adhesion': 'ciel', '/asso': 'menthe', '/entreprises': 'gris', '/contact': 'gris', '/connexion': 'peche', '/profil': 'blanc', '/equipe': 'blanc' }
+const paperOf = (pathname) => papers[pathname] ?? (pathname.startsWith('/evenements') ? 'mangue' : 'blanc')
+
 export default function App() {
+  const { pathname } = useLocation()
   return (
     <>
       <a className="skip" href="#contenu">Aller au contenu</a>
       <ScrollToTop />
       <DemoBar />
+      <div className={`shell paper-${paperOf(pathname)}`}>
       <Header />
+      <div className="sheet">
       <main id="contenu" tabIndex="-1">
         <Suspense fallback={<Loading />}>
           <Routes>
@@ -72,6 +79,8 @@ export default function App() {
         </Suspense>
       </main>
       <Footer />
+      </div>
+      </div>
       {features.chat && <Chat />}
     </>
   )

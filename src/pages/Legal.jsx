@@ -46,7 +46,7 @@ function Privacy() {
         <thead><tr><th>Donnée</th><th>Pourquoi</th><th>Qui la voit</th></tr></thead>
         <tbody>
           <tr><td>Email</td><td>Te connecter et te répondre</td><td>Toi et les admins</td></tr>
-          <tr><td>Pseudo, gobelet, jeux, disponibilités</td><td>Ton profil</td><td>L'équipe, et les membres si tu actives « Trouver un binôme »</td></tr>
+          <tr><td>Pseudo, pion, jeux, disponibilités</td><td>Ton profil</td><td>L'équipe, et les membres si tu actives « Trouver un binôme »</td></tr>
           <tr><td>Inscriptions aux événements</td><td>Compter les places, préparer la soirée</td><td>Toi et l'équipe</td></tr>
           <tr><td>Messages du chat</td><td>Discuter</td><td>Les membres connectés</td></tr>
           <tr><td>Messages privés</td><td>Discuter avec un binôme</td><td>Vous deux. L'administrateur technique peut y accéder si la loi l'exige</td></tr>
@@ -64,18 +64,18 @@ function Privacy() {
 }
 
 const pages = {
-  charte: ['Charte de la communauté', 'menthe', Charter],
-  mentions: ['Mentions légales', 'peche', Notices],
-  confidentialite: ['Tes données', 'ciel', Privacy],
+  charte: ['Charte de la communauté', Charter],
+  mentions: ['Mentions légales', Notices],
+  confidentialite: ['Tes données', Privacy],
 }
 
 export default function Legal({ page }) {
-  const [title, flavor, Body] = pages[page]
+  const [title, Body] = pages[page]
   useTitle(title)
   return (
     <>
-      <PageHead title={title} flavor={flavor} />
-      <div className="wrap page narrow prose legal"><Body /><p className="muted">Mis à jour : {formatDate(legal.updatedAt).toLowerCase()}.</p></div>
+      <PageHead title={title} />
+      <div className="prose legal"><Body /><p className="muted">Mis à jour : {formatDate(legal.updatedAt).toLowerCase()}.</p></div>
     </>
   )
 }

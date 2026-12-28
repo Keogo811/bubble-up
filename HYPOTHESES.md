@@ -20,7 +20,7 @@ Les textes légaux sont une base de travail. Ils doivent être relus par l'assoc
 
 | Supposé | Où changer |
 |---|---|
-| Trois formules : Découverte (gratuite), Habitué, Pilier, présentées comme des gobelets S, M, L | `plans` |
+| Trois formules : Découverte (gratuite), Habitué, Pilier, présentées dans un tableau | `plans` |
 | Prix inconnus : le vrai site affiche « Tarif à venir ». La démo montre 5 € et 12 €, **inventés**, avec la mention « prix d'exemple » | `price` |
 | Avantages de chaque formule, à valider un par un | `perks` |
 | Paiement par lien externe (Stripe, HelloAsso). Sans lien, le bouton mène au formulaire de contact | `paymentLink` |
@@ -37,13 +37,16 @@ Les textes légaux sont une base de travail. Ils doivent être relus par l'assoc
 | Pas de photos : une illustration par catégorie, donc rien à fournir ni à modérer | `src/components/EventArt.jsx` |
 | Cinq catégories : jeux vidéo, société, jeu de rôle, figurines, sorties | `src/config/catalog.js` |
 
-## 3. Design
+## 3. Design (proposition 2, le livret de règles)
 
 | Supposé | Où changer |
 |---|---|
-| Direction gardée : clair, estival, bubble tea. Le logo est provisoire | `src/components/Logo.jsx`, `public/favicon.svg` |
-| Couleurs « saveurs » : mangue, litchi, menthe, ciel, taro, pêche | début de `src/styles/base.css` |
-| Polices Bagel Fat One (titres) et Figtree (texte), libres de droits, hébergées sur le site | `public/fonts/` |
+| Le site se lit comme un livret de règles : sommaire à gauche, articles, notes en marge, tables, coupons | `src/components/`, `src/styles/` |
+| Un papier de couleur par chapitre, trois encres | début de `src/styles/base.css`, `papers` dans `src/App.jsx` |
+| Le logo est provisoire | `src/components/Logo.jsx`, `public/favicon.svg` |
+| La carte du 13e est **approximative**. Le local n'y figure pas, son adresse n'étant pas connue | `src/components/HexMap.jsx` |
+| Le ton est joueur (règles, cas particuliers, légendes). À valider avec le client | `src/pages/Home.jsx` |
+| Polices Gasoek One et Averia, libres de droits, hébergées sur le site | `public/fonts/` |
 
 ## 4. Chat et modération
 
@@ -75,7 +78,7 @@ Les textes légaux sont une base de travail. Ils doivent être relus par l'assoc
 |---|---|
 | Chacun peut télécharger ses données et supprimer son compte seul | `src/pages/Profile.jsx` |
 | Pas de bandeau cookies : aucun traceur. À revoir si on ajoute une mesure d'audience | |
-| Un gobelet à personnaliser remplace la photo de profil | `src/components/Avatar.jsx` |
+| Un pion à composer remplace la photo de profil | `src/components/Avatar.jsx` |
 
 ## 8. Contenus
 
@@ -83,4 +86,4 @@ Les textes légaux sont une base de travail. Ils doivent être relus par l'assoc
 |---|---|
 | « 150+ membres » et « 12 événements par mois » repris de la v1, **à vérifier** | `stats` |
 | Textes de l'accueil, de L'asso, de la FAQ et de la charte écrits par nous | `src/pages/`, `faq` |
-| Carte de fidélité de 10 événements, sans récompense annoncée. Elle compte les inscriptions passées, pas la présence réelle | `src/pages/Profile.jsx` |
+| Suivi des parties jouées, par pages de 10 cases, sans récompense annoncée. Il compte les inscriptions passées, pas la présence réelle | `src/pages/Profile.jsx` |

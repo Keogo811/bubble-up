@@ -2,7 +2,7 @@ import { createDemoData } from './demoData'
 import { pairId } from '../lib/match'
 
 // Même contrat que firebase.js, avec des données fictives. Rien ne quitte le navigateur.
-const KEY = 'bubble-up-demo-v1'
+const KEY = 'bubble-up-demo-livret-1'
 const fail = (code) => Object.assign(new Error(code), { code })
 const copy = (v) => JSON.parse(JSON.stringify(v))
 const wait = (ms = 220) => new Promise((r) => setTimeout(r, ms))

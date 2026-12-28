@@ -26,8 +26,10 @@ export function Thread({ messages, me, authorOf, actions, empty }) {
         const follow = i > 0 && authorOf(messages[i - 1]) === author && (m.createdAt ?? 0) - (messages[i - 1].createdAt ?? 0) < 3e5
         return (
           <div key={m.id} className={`msg f-${m.flavor ?? 'mangue'} ${mine ? 'is-mine' : ''} ${follow ? 'is-follow' : ''}`}>
-            {!follow && <p className="msg-who"><b>{mine ? 'Toi' : author}</b> <time>{formatWhen(m.createdAt)}</time></p>}
-            <div className="msg-line"><p className="msg-text">{m.text}</p>{actions?.(m, mine)}</div>
+            <time>{follow ? '' : formatWhen(m.createdAt)}</time>
+            <b className="msg-who">{follow ? '' : mine ? 'Toi' : author}</b>
+            <p className="msg-text">{m.text}</p>
+            {actions?.(m, mine)}
           </div>
         )
       })}
@@ -78,11 +80,11 @@ export default function Chat() {
     <aside className={`chat ${open ? 'is-open' : ''}`} aria-label="Chat de la communauté">
       {open && (
         <section className="chat-window">
-          <header><h2>Le comptoir</h2><p>Le chat de toute la communauté</p><IconButton icon="close" label="Fermer le chat" onClick={() => setOpen(false)} /></header>
+          <header><h2>Hors-jeu</h2><p>Le chat de toute la communauté</p><IconButton icon="close" label="Fermer le chat" onClick={() => setOpen(false)} /></header>
           {chat.error ? <LoadError /> : chat.loading ? <Loading /> : (
             <Thread
               messages={chat.data} me={uid} authorOf={(m) => m.userName ?? 'Membre'}
-              empty={<Empty title="Le comptoir est vide">Dis bonjour, quelqu'un finira par répondre.</Empty>}
+              empty={<Empty title="Personne n'a encore parlé">Dis bonjour, quelqu'un finira par répondre.</Empty>}
               actions={(m, mine) => (
                 <span className="msg-actions">
                   {!mine && <IconButton icon="flag" label="Signaler ce message" onClick={() => setReported(m)} />}
@@ -92,12 +94,12 @@ export default function Chat() {
             />
           )}
           {profile?.username
-            ? <Composer onSend={send} disabled={busy || waiting} placeholder="Écris au comptoir" />
+            ? <Composer onSend={send} disabled={busy || waiting} placeholder="Écris à tout le monde" />
             : <p className="chat-note"><Link to="/profil" onClick={() => setOpen(false)}>Choisis un pseudo</Link> pour écrire ici.</p>}
         </section>
       )}
       <button type="button" className="chat-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name={open ? 'close' : 'chat'} size="26" /><span>{open ? 'Fermer' : 'Chat'}</span>
+        <Icon name={open ? 'close' : 'chat'} size="26" /><span>{open ? 'Fermer' : 'Hors-jeu, le chat'}</span>
       </button>
       {reported && (
         <Dialog title="Signaler ce message" onClose={() => setReported(null)}>

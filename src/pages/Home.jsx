@@ -1,44 +1,56 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Avatar from '../components/Avatar'
-import Cup from '../components/Cup'
+import Die from '../components/Die'
 import EventArt from '../components/EventArt'
-import EventCard, { SpotsTag } from '../components/EventCard'
-import Icon from '../components/Icon'
-import PlanCard from '../components/PlanCard'
-import Skyline from '../components/Skyline'
-import { Button, Empty, LoadError, Loading, Wave } from '../components/ui'
-import { categories, categoryById } from '../config/catalog'
-import { faq, features, plans, site, stats } from '../config/site'
+import EventTable from '../components/EventCard'
+import HexMap from '../components/HexMap'
+import PlanTable from '../components/PlanTable'
+import { Button, Empty, LoadError, Loading, Rule } from '../components/ui'
+import { categories } from '../config/catalog'
+import { faq, features, stats } from '../config/site'
 import { useAuth } from '../context/Auth'
-import { formatDate, formatHours } from '../lib/dates'
 import { useEvents } from '../lib/events'
-import { useTitle } from '../lib/hooks'
+import { prefersReducedMotion, useTitle } from '../lib/hooks'
 
-const steps = [
-  { title: 'Choisis une date', text: "Le programme dit tout : l'heure, le lieu, le niveau et les places restantes." },
-  { title: 'Réserve en un clic', text: "Un compte gratuit suffit. Tu peux annuler jusqu'au dernier moment." },
-  { title: 'Viens comme tu es', text: "Seul ou en bande, on te trouve une table et quelqu'un pour expliquer les règles." },
-]
+// Légendes des planches : la lettre renvoie au dessin.
+const legends = {
+  'jeux-video': 'a. pour aller quelque part. b. pour sauter. c. fil, toujours trop court.',
+  societe: "Le pion standard, sous trois angles. L'attaquant est à gauche.",
+  jdr: 'Patron à découper pour qui a oublié ses dés.',
+  figurines: 'Il reste toujours une pièce à la fin. On ne sait pas laquelle.',
+  sortie: 'Coupe. a. paille. b. perles en transit. c. thé. d. réserve stratégique.',
+}
 
-const duoSample = [
-  { flavor: 'menthe', face: 'zen', topping: 'fleur' },
-  { flavor: 'ciel', face: 'clin', topping: 'casque' },
-  { flavor: 'litchi', face: 'cool', topping: 'paille' },
-]
-
-function NextEvent({ event }) {
-  const category = categoryById(event.category)
+// Pour les indécis : le dé choisit la soirée.
+function RandomTable({ events }) {
+  const [face, setFace] = useState(null)
+  const [rolling, setRolling] = useState(false)
+  const timer = useRef(0)
+  useEffect(() => () => clearInterval(timer.current), [])
+  const sides = Math.min(6, events.length)
+  const roll = () => {
+    if (rolling) return
+    const result = 1 + Math.floor(Math.random() * sides)
+    if (prefersReducedMotion()) { setFace(result); return }
+    let n = 0
+    setRolling(true)
+    timer.current = setInterval(() => {
+      n += 1
+      if (n < 9) setFace(1 + Math.floor(Math.random() * sides))
+      else { clearInterval(timer.current); setFace(result); setRolling(false) }
+    }, 80)
+  }
+  const chosen = !rolling && face ? events[face - 1] : null
   return (
-    <Link to={`/evenements/${event.id}`} className={`next f-${category.flavor}`}>
-      <EventArt category={event.category} />
-      <span className="next-body">
-        <small>Prochain rendez-vous</small>
-        <b>{event.title}</b>
-        <span>{[formatDate(event.date), formatHours(event)].filter(Boolean).join(', ')}</span>
-      </span>
-      <SpotsTag event={event} />
-      <Icon name="arrow" size="26" />
-    </Link>
+    <>
+      <EventTable events={events.slice(0, 6)} dice picked={face} label="Prochaines parties" />
+      <div className="roll">
+        <button type="button" className={`roll-die ${rolling ? 'is-rolling' : ''}`} onClick={roll} aria-label="Lancer le dé"><Die n={face ?? 6} size={72} /></button>
+        <p role="status">{chosen ? <>Le dé a parlé : <Link to={`/evenements/${chosen.id}`}>{chosen.title}</Link>. On ne relance pas.</> : 'Indécis ? Lance le dé et va où il te dit.'}</p>
+        <Link to="/evenements" className="more">Tout le programme</Link>
+      </div>
+    </>
   )
 }
 
@@ -46,101 +58,71 @@ export default function Home() {
   useTitle('')
   const { user } = useAuth()
   const { upcoming, loading, error } = useEvents()
-  const next = upcoming.find((e) => !e.cancelled)
+  const open = upcoming.filter((e) => !e.cancelled)
 
   return (
-    <>
-      <section className="hero">
-        <div className="hero-sun" aria-hidden="true" />
-        <Skyline />
-        <div className="wrap hero-in">
-          <div className="hero-text">
-            <h1>Viens jouer dans le&nbsp;13<sup>e</sup></h1>
-            <p>{site.name}, c'est l'association gaming et jeux de société de Paris 13. Tournois, soirées, jeu de rôle, figurines : il y a une place pour toi à table.</p>
-            <div className="row">
-              <Button to="/evenements" size="lg">Voir les événements</Button>
-              {!user && <Button to="/connexion?mode=inscription" size="lg" kind="light">Rejoindre l'asso</Button>}
-            </div>
-            <dl className="hero-stats">{stats.map((s) => <div key={s.label}><dd>{s.value}</dd><dt>{s.label}</dt></div>)}</dl>
-          </div>
-          <Cup />
+    <div className="home">
+      <section className="cover">
+        <div className="cover-title">
+          <h1>Bubble Up</h1>
+          <p className="cover-sub">Règles pour jouer ensemble dans le 13<sup>e</sup></p>
+          <p className="cover-text">Une association de Paris 13, des jeux vidéo, des plateaux, des dés et des figurines. Tu viens, on te trouve une table.</p>
+          <div className="row"><Button to="/evenements" size="lg">Voir le programme</Button>{!user && <Button to="/connexion?mode=inscription" kind="ghost" size="lg">S'inscrire</Button>}</div>
+          <dl className="box-side">
+            <div><dt>Joueurs</dt><dd>1 à {stats[0].value}</dd></div>
+            <div><dt>Durée</dt><dd>une soirée</dd></div>
+            <div><dt>Prérequis</dt><dd>aucun</dd></div>
+          </dl>
         </div>
-        <Wave />
+        <HexMap />
       </section>
 
-      {next && <div className="wrap next-wrap"><NextEvent event={next} /></div>}
+      <Rule n="A" title="Prochaines parties" className="rule-wide">
+        {error ? <LoadError /> : loading ? <Loading /> : open.length === 0
+          ? <Empty title="Rien d'annoncé pour l'instant" action={<Button to="/contact" kind="ghost">Nous écrire</Button>}>Le prochain programme arrive bientôt.</Empty>
+          : <RandomTable events={open} />}
+      </Rule>
 
-      <section className="section">
-        <div className="wrap">
-          <div className="section-head"><h2>Au programme</h2><Link className="more" to="/evenements">Tout le calendrier<Icon name="arrow" /></Link></div>
-          {error ? <LoadError /> : loading ? <Loading /> : upcoming.length === 0
-            ? <Empty title="Le prochain programme arrive" action={<Button to="/contact" kind="ghost">Nous écrire</Button>}>Rien d'annoncé pour l'instant. Repasse dans quelques jours.</Empty>
-            : <div className="cards">{(upcoming.length > 3 ? upcoming.slice(1) : upcoming).slice(0, 3).map((e) => <EventCard key={e.id} event={e} />)}</div>}
-        </div>
-      </section>
+      <Rule n="B" title="But du jeu" note="Oui, on compte quand même les points. Mais sans se fâcher.">
+        <p className="big">Passer une bonne soirée avec des gens qu'on ne connaissait pas en arrivant. Il n'y a pas d'autre condition de victoire.</p>
+      </Rule>
 
-      <section className="section band-sky">
-        <Wave className="wave-top" />
-        <div className="wrap first-time">
-          <h2>Première fois ?<br />C'est simple.</h2>
-          <ol>{steps.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
-        </div>
-        <Wave />
-      </section>
+      <Rule n="C" title="Déroulement d'un tour" note={<>Tu peux annuler en un clic. Fais-le tôt : quelqu'un attend peut-être <Link to="/evenements">ta case</Link>.</>}>
+        <ol className="turn">
+          <li><b>Choisis une partie.</b> Chaque fiche donne la date, le niveau et le nombre de cases libres.</li>
+          <li><b>Coche ta case.</b> Il faut un compte, c'est gratuit.</li>
+          <li><b>Viens.</b> Seul ou à plusieurs. On t'installe à une table et quelqu'un explique les règles depuis le début.</li>
+          <li><b>Recommence.</b> Chaque venue remplit une case de ta fiche de joueur.</li>
+        </ol>
+      </Rule>
 
-      <section className="section">
-        <div className="wrap">
-          <div className="section-head"><h2>Choisis ta saveur</h2></div>
-          <div className="flavors">
-            {categories.map((c) => (
-              <Link key={c.id} to={`/evenements?type=${c.id}`} className={`flavor f-${c.flavor}`}>
-                <EventArt category={c.id} /><span><b>{c.label}</b><small>{c.blurb}</small></span>
-              </Link>
-            ))}
-          </div>
+      <Rule n="D" title="Matériel" className="rule-wide">
+        <div className="plates">
+          {categories.map((c, i) => (
+            <figure key={c.id} className={`fig fig-${i + 1} f-${c.flavor}`}>
+              <EventArt category={c.id} labels />
+              <figcaption><Link to={`/evenements?type=${c.id}`}>{c.label}</Link><span>{legends[c.id]}</span></figcaption>
+            </figure>
+          ))}
         </div>
-      </section>
+      </Rule>
 
       {features.duo && (
-        <section className="section band-ink">
-          <Wave className="wave-top" />
-          <div className="wrap duo-teaser">
-            <div>
-              <h2>Il te manque un joueur ?</h2>
-              <p>Dis à quoi tu joues et quand tu es libre. On te présente des membres qui ont les mêmes goûts. Si vous dites oui tous les deux, la conversation s'ouvre.</p>
-              <Button to="/binome" kind="light" size="lg">Trouver mon binôme</Button>
-              <p className="hint">Réservé aux membres majeurs. Personne ne voit ton profil sans ton accord.</p>
-            </div>
-            <div className="duo-stack" aria-hidden="true">{duoSample.map((a) => <span key={a.flavor} className={`f-${a.flavor}`}><Avatar avatar={a} size={150} /></span>)}</div>
+        <Rule n="E" title="Il manque un joueur" note="Réservé aux membres majeurs. Personne ne voit ta fiche sans ton accord.">
+          <div className="versus">
+            <Avatar avatar={{ flavor: 'ciel', face: 'canard', topping: 'coin' }} size={150} stats={[5, 2]} />
+            <Avatar avatar={{ flavor: 'litchi', face: 'pieuvre', topping: 'damier' }} size={150} stats={[7, 1]} />
+            <div><p>Remplis ta fiche avec tes jeux et tes soirs libres. On compare avec celles des autres. Si vous dites oui tous les deux, vous pouvez vous écrire.</p><Button to="/binome">Trouver un binôme</Button></div>
           </div>
-          <Wave />
-        </section>
+          <p className="hint">Sur chaque pion : à gauche le nombre de jeux, à droite le nombre de soirs libres.</p>
+        </Rule>
       )}
 
-      {features.membership && (
-        <section className="section">
-          <div className="wrap">
-            <div className="section-head"><h2>Trois tailles, un seul comptoir</h2><Link className="more" to="/adhesion">Comparer les formules<Icon name="arrow" /></Link></div>
-            <div className="plans">{plans.map((p) => <PlanCard key={p.id} plan={p} />)}</div>
-          </div>
-        </section>
-      )}
+      {features.membership && <Rule n="F" title="Coût d'entrée" note={<>Le détail est dans <Link to="/adhesion">Adhésion</Link>.</>}><PlanTable /></Rule>}
 
-      <section className="section section-faq">
-        <div className="wrap faq">
-          <h2>Avant de venir</h2>
-          <div>{faq.map((f) => <details key={f.q}><summary>{f.q}<Icon name="plus" /></summary><p>{f.a}</p></details>)}</div>
-        </div>
-      </section>
-
-      {features.business && (
-        <section className="wrap">
-          <div className="biz-strip">
-            <div><h2>Une équipe à réunir ?</h2><p>On vient avec les jeux, les consoles et des gens pour animer.</p></div>
-            <Button to="/entreprises" kind="light" size="lg">Organiser un team building</Button>
-          </div>
-        </section>
-      )}
-    </>
+      <Rule n="G" title="Cas particuliers" className="rule-wide">
+        <dl className="cases">{faq.map((f) => <div key={f.q}><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+      </Rule>
+    </div>
   )
 }

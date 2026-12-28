@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { features } from '../config/site'
+import { features, site } from '../config/site'
 import { useAuth } from '../context/Auth'
 import Avatar from './Avatar'
-import Icon from './Icon'
 import Logo from './Logo'
-import { Button, IconButton } from './ui'
 
 export const navItems = [
-  { to: '/evenements', label: 'Événements' },
+  { to: '/evenements', label: 'Programme' },
   features.duo && { to: '/binome', label: 'Trouver un binôme' },
   features.membership && { to: '/adhesion', label: 'Adhésion' },
   { to: '/asso', label: "L'asso" },
   features.business && { to: '/entreprises', label: 'Entreprises' },
-].filter(Boolean)
+].filter(Boolean).map((item, i) => ({ ...item, n: i + 1 }))
+
+export const chapter = (to) => navItems.find((i) => i.to === to)?.n
 
 export default function Header() {
   const { ready, user, profile, isTeam } = useAuth()
@@ -30,20 +30,21 @@ export default function Header() {
   }, [open])
 
   return (
-    <header className="header">
-      <div className="wrap header-in">
-        <Link to="/" aria-label="Bubble Up, accueil"><Logo /></Link>
-        <nav className={`nav ${open ? 'is-open' : ''}`} id="menu" aria-label="Menu principal">
-          {navItems.map((item) => <NavLink key={item.to} to={item.to}>{item.label}</NavLink>)}
-          {isTeam && <NavLink to="/equipe" className="nav-team"><Icon name="shield" />Équipe</NavLink>}
-        </nav>
-        <div className="header-end">
-          {ready && (user
-            ? <Link to="/profil" className="me"><Avatar avatar={profile?.avatar} size={40} /><span>{profile?.username ?? 'Mon profil'}</span></Link>
-            : <Button to="/connexion" size="sm">Connexion</Button>)}
-          <IconButton className="burger" icon={open ? 'close' : 'menu'} label={open ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)} />
-        </div>
+    <header className={`spine ${open ? 'is-open' : ''}`}>
+      <div className="spine-top">
+        <Link to="/" aria-label={`${site.name}, accueil`}><Logo /></Link>
+        <button type="button" className="spine-toggle" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>{open ? 'Fermer' : 'Sommaire'}</button>
       </div>
+      <nav id="menu" aria-label="Menu principal">
+        <h2>Sommaire</h2>
+        {navItems.map((item) => <NavLink key={item.to} to={item.to}><span>{item.label}</span><i aria-hidden="true" /><b>{item.n}</b></NavLink>)}
+        {isTeam && <NavLink to="/equipe" className="spine-team"><span>Espace équipe</span><i aria-hidden="true" /><b>+</b></NavLink>}
+        <div className="spine-me">
+          {ready && (user
+            ? <Link to="/profil"><Avatar avatar={profile?.avatar} size={54} /><span><b>{profile?.username ?? 'Mon profil'}</b><small>Ma fiche</small></span></Link>
+            : <><Link to="/connexion" className="btn">Connexion</Link><Link to="/connexion?mode=inscription">Pas encore de compte</Link></>)}
+        </div>
+      </nav>
     </header>
   )
 }

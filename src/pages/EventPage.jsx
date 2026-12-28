@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import EventArt from '../components/EventArt'
-import EventCard, { DateBadge } from '../components/EventCard'
-import Icon from '../components/Icon'
+import EventTable from '../components/EventCard'
 import RegisterBox from '../components/RegisterBox'
 import { Button, Empty, LoadError, Loading, useToast } from '../components/ui'
 import { categoryById, levelLabel } from '../config/catalog'
@@ -16,11 +15,11 @@ export default function EventPage() {
   const { all, upcoming, loading, error } = useEvents()
   const toast = useToast()
   const event = all.find((e) => e.id === id)
-  useTitle(event?.title ?? 'Événement')
+  useTitle(event?.title ?? 'Partie')
 
   if (error) return <LoadError />
   if (loading) return <Loading />
-  if (!event) return <div className="wrap page"><Empty title="Cet événement n'existe plus" action={<Button to="/evenements">Voir le programme</Button>}>Il a peut-être été retiré, ou le lien est incomplet.</Empty></div>
+  if (!event) return <Empty title="Cette partie n'existe plus" action={<Button to="/evenements">Voir le programme</Button>}>Elle a peut-être été retirée, ou le lien est incomplet.</Empty>
 
   const category = categoryById(event.category)
   const others = upcoming.filter((e) => e.id !== id && !e.cancelled).sort((a, b) => (b.category === event.category) - (a.category === event.category)).slice(0, 3)
@@ -36,26 +35,24 @@ export default function EventPage() {
   }
 
   return (
-    <article className={`event-page f-${category.flavor}`}>
-      <div className="event-hero"><EventArt category={event.category} /></div>
-      <div className="wrap event-layout">
-        <div className="event-main">
-          <Link to="/evenements" className="back"><Icon name="back" />Tous les événements</Link>
-          <div className="event-title"><DateBadge date={event.date} /><div><p className="flavor-text">{category.label}</p><h1>{event.title}</h1></div></div>
-          <dl className="facts">
-            <div><Icon name="calendar" /><dt>Quand</dt><dd>{formatDate(event.date)}{formatHours(event) && <><br />{formatHours(event)}</>}</dd></div>
-            <div><Icon name="pin" /><dt>Où</dt><dd>{event.location}</dd></div>
-            <div><Icon name="users" /><dt>Pour qui</dt><dd>{levelLabel(event.level)}</dd></div>
-          </dl>
-          <div className="prose">{(event.description ?? '').split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>
+    <article className={`file f-${category.flavor}`}>
+      <Link to="/evenements" className="back">Retour au programme</Link>
+      <header className="file-head"><h1>{event.title}</h1><EventArt category={event.category} labels /></header>
+      <div className="file-body">
+        <dl className="facts">
+          <div><dt>Type</dt><dd>{category.label}</dd></div>
+          <div><dt>Date</dt><dd>{formatDate(event.date)}</dd></div>
+          {formatHours(event) && <div><dt>Heure</dt><dd>{formatHours(event)}</dd></div>}
+          <div><dt>Lieu</dt><dd>{event.location}</dd></div>
+          <div><dt>Niveau</dt><dd>{levelLabel(event.level)}</dd></div>
+        </dl>
+        <div className="prose">
+          {(event.description ?? '').split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+          <p className="file-links"><button type="button" className="link" onClick={share}>Partager cette partie</button>{isAdmin && <Link to={`/equipe?onglet=evenements&evenement=${event.id}`}>Modifier ou voir les inscrits</Link>}</p>
         </div>
-        <aside className="event-side">
-          <RegisterBox event={event} />
-          <Button kind="ghost" icon="share" onClick={share}>Partager avec un ami</Button>
-          {isAdmin && <Button kind="ghost" icon="edit" to={`/equipe?onglet=evenements&evenement=${event.id}`}>Modifier ou voir les inscrits</Button>}
-        </aside>
+        <RegisterBox event={event} />
       </div>
-      {others.length > 0 && <section className="wrap section"><div className="section-head"><h2>À voir aussi</h2></div><div className="cards">{others.map((e) => <EventCard key={e.id} event={e} />)}</div></section>}
+      {others.length > 0 && <section className="month"><h2>À voir aussi</h2><EventTable events={others} label="À voir aussi" /></section>}
     </article>
   )
 }

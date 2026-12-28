@@ -1,4 +1,4 @@
-// Catégories d'événements : chacune a sa « saveur », c'est-à-dire sa couleur.
+// Catégories d'événements : chacune a sa couleur de papier (flavor) et sa planche technique.
 export const categories = [
   { id: 'jeux-video', label: 'Jeux vidéo', flavor: 'ciel', icon: 'gamepad', blurb: 'Tournois, soirées canapé, consoles rétro' },
   { id: 'societe', label: 'Jeux de société', flavor: 'menthe', icon: 'dice', blurb: 'Ambiance, stratégie, jeux de cartes' },
@@ -26,9 +26,11 @@ export const gameSuggestions = [
 export const lookingFor = ['Jouer en ligne', 'Venir à un événement', 'Équipe de tournoi', 'Partie de jeu de rôle', 'Apprendre un jeu']
 export const availability = ['Soirs de semaine', 'Mercredi après-midi', 'Samedi', 'Dimanche', 'En ligne, tard le soir']
 
+// Le pion de chaque membre : couleur, emblème (faces), motif (toppings).
+// Les noms des champs sont communs à tous les designs, pour partager les mêmes données.
 export const flavors = ['mangue', 'litchi', 'menthe', 'ciel', 'taro', 'peche']
-export const faces = ['sourire', 'clin', 'cool', 'surpris', 'zen', 'malin']
-export const toppings = ['paille', 'casque', 'palmier', 'couronne', 'fleur', 'aucun']
-export const defaultAvatar = { flavor: 'mangue', face: 'sourire', topping: 'paille' }
+export const faces = ['theiere', 'canard', 'escargot', 'champignon', 'comete', 'cle', 'gobelet', 'pieuvre']
+export const toppings = ['uni', 'bande', 'coin', 'damier', 'cadre', 'rayures']
+export const defaultAvatar = { flavor: 'mangue', face: 'theiere', topping: 'uni' }
 
 export const LIMITS = { username: 24, bio: 300, game: 40, games: 12, message: 500, eventTitle: 100, eventDescription: 4000 }

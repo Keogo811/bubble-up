@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import AdminEvents from '../components/AdminEvents'
 import Avatar from '../components/Avatar'
-import Icon from '../components/Icon'
 import { Button, Confirm, Empty, IconButton, LoadError, Loading, useAction } from '../components/ui'
 import { api, isDemo } from '../services'
 import { categoryById } from '../config/catalog'
@@ -31,7 +30,7 @@ function Overview({ go, members, requests, reports, proposals }) {
   ].filter(Boolean)
   return (
     <div className="stack-lg">
-      <div className="todo">{waiting.map(([tab, icon, n, one, many]) => <button key={many} type="button" className={n ? 'is-hot' : ''} onClick={() => go(tab)}><Icon name={icon} size="28" /><b>{n}</b><span>{n > 1 ? many : one}</span></button>)}</div>
+      <div className="todo">{waiting.map(([tab, , n, one, many]) => <button key={many} type="button" className={n ? 'is-hot' : ''} onClick={() => go(tab)}><b>{n}</b><span>{n > 1 ? many : one}</span></button>)}</div>
       <div className="figures">
         <p><b>{members.data?.length ?? '…'}</b> membres inscrits sur le site</p>
         <p><b>{upcoming.filter((e) => !e.cancelled).length}</b> événements à venir</p>
@@ -54,7 +53,7 @@ function Members({ members, bans, roles, isOwner, me }) {
       const shown = list.filter((m) => (m.username ?? '').toLowerCase().includes(search.trim().toLowerCase())).sort((a, b) => (a.username ?? '').localeCompare(b.username ?? ''))
       return (
         <section className="stack">
-          <label className="search"><Icon name="search" /><span className="sr-only">Chercher un membre</span><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Chercher un pseudo" /></label>
+          <label className="search"><span className="sr-only">Chercher un membre</span><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Chercher un pseudo" /></label>
           {shown.length === 0 && <Empty title="Personne à ce nom" />}
           <ul className="people">{shown.map((m) => {
             const value = draft[m.id] ?? { plan: m.plan ?? 'decouverte', planUntil: m.planUntil ?? '' }
@@ -154,7 +153,7 @@ export default function Admin() {
   const requests = useLive((ok, err) => api.watchRequests(ok, err), isAdmin ? 'requests' : null)
   const proposals = useLive((ok, err) => api.watchProposals(ok, err), isAdmin ? 'proposals' : null)
 
-  if (!isTeam) return <div className="wrap page"><Empty title="Réservé à l'équipe" action={<Button to="/">Retour à l'accueil</Button>}>Ton compte n'a pas accès à cette page.</Empty></div>
+  if (!isTeam) return <div><Empty title="Réservé à l'équipe" action={<Button to="/">Retour à l'accueil</Button>}>Ton compte n'a pas accès à cette page.</Empty></div>
 
   const pending = (requests.data ?? []).filter((r) => !r.done).length + (proposals.data?.length ?? 0)
   const tabs = [
@@ -168,8 +167,8 @@ export default function Admin() {
   const go = (id, event) => setParams({ onglet: id, ...(event && { evenement: event }) })
 
   return (
-    <div className="wrap page team">
-      <div className="section-head"><h1>Espace équipe</h1></div>
+    <div className="team">
+      <h1>Espace équipe</h1>
       <nav className="tabs" aria-label="Sections">{tabs.map((t) => <button key={t.id} type="button" aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}>{t.label}{t.n > 0 && <span>{t.n}</span>}</button>)}</nav>
       {tab === 'apercu' && <Overview {...{ go, members, requests, reports, proposals }} />}
       {tab === 'evenements' && <AdminEvents openId={params.get('evenement')} idea={proposals.data?.find((p) => p.id === params.get('idee'))} onDone={() => go('evenements')} />}

@@ -1,16 +1,13 @@
+// Provisoire, en attendant le logo de l'association.
 export default function Logo() {
   return (
     <span className="logo">
-      <svg viewBox="0 0 40 48" width="34" height="41" aria-hidden="true">
-        <path d="m24 14 4-13" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" />
-        <path d="M5 15h30l-3.6 27.5A4 4 0 0 1 27.4 46H12.6a4 4 0 0 1-4-3.5L5 15Z" fill="var(--ink)" />
-        <path d="M8.2 20h23.6l-2.7 21a2.5 2.5 0 0 1-2.5 2.2H13.4A2.5 2.5 0 0 1 10.9 41L8.2 20Z" fill="var(--litchi)" />
-        <rect x="2" y="11" width="36" height="7" rx="3.5" fill="var(--ink)" />
-        <circle cx="15.5" cy="28" r="2" fill="var(--ink)" /><circle cx="24.5" cy="28" r="2" fill="var(--ink)" />
-        <path d="M17.5 31.5c1.2 1.8 3.8 1.8 5 0" stroke="var(--ink)" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-        <circle cx="14" cy="39.5" r="2" fill="var(--ink)" /><circle cx="20" cy="40.5" r="2" fill="var(--ink)" /><circle cx="26" cy="39.5" r="2" fill="var(--ink)" />
+      <svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
+        <path d="M4 5h40v39H4z" fill="var(--ink)" /><rect x="1" y="1" width="38" height="38" fill="var(--red)" stroke="var(--ink)" strokeWidth="2" />
+        <path d="m21 12 3-9 4 1-3 8h6v4H9v-4ZM10.5 18h19L27 35H13Z" fill="#fff" />
+        <g fill="var(--ink)"><circle cx="16" cy="31" r="2" /><circle cx="20" cy="32" r="2" /><circle cx="24" cy="31" r="2" /><circle cx="18" cy="27.5" r="2" /><circle cx="22.5" cy="27.5" r="2" /></g>
       </svg>
-      <span className="logo-word">Bubble Up</span>
+      <b>Bubble Up</b>
     </span>
   )
 }

@@ -2,6 +2,8 @@
 
 Site de l'association **Bubble Up**, gaming et jeux de société à Paris 13.
 
+> **Design 2 : le livret de règles** (branche `design/2-livret`). Le design 1, bubble tea, est sur `refonte/v2`. Les deux partagent les mêmes données, les mêmes règles Firestore et les mêmes fonctions : seul l'habillage change. On fusionne dans `main` celui que le client choisit.
+
 ## Voir le site tout de suite
 
 ```bash
@@ -28,7 +30,7 @@ npm run demo
 | Pour | Fonctions |
 |---|---|
 | Visiteurs | Accueil, programme en liste ou calendrier, page d'événement, adhésion, entreprises, contact, pages légales |
-| Membres | Réservation, agenda, profil et gobelet personnalisé, carte de fidélité, chat, binômes et messages privés, export et suppression du compte |
+| Membres | Réservation, agenda, fiche et pion personnalisé, suivi des parties jouées, chat, binômes et messages privés, export et suppression du compte |
 | Équipe | Événements et inscrits, formules des membres, rôles, modération, demandes reçues, idées proposées |
 
 ## Modifier sans toucher au code
@@ -77,4 +79,4 @@ Avant l'ouverture au public :
 
 ## Crédits
 
-Polices Bagel Fat One et Figtree, licence OFL (`public/fonts/`). Illustrations originales.
+Polices Gasoek One et Averia, licence OFL (`public/fonts/`). Illustrations originales.

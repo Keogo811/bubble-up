@@ -14,11 +14,11 @@ function AvatarMaker({ value, onChange }) {
   const random = () => { const r = (l) => l[Math.floor(Math.random() * l.length)]; onChange({ flavor: r(flavors), face: r(faces), topping: r(toppings) }) }
   return (
     <div className="maker">
-      <Avatar avatar={value} size={148} />
+      <Avatar avatar={value} size={150} />
       <div>
-        <p className="label">Ton gobelet</p>
+        <p className="label">Ton pion</p>
         <div className="swatches" role="group" aria-label="Couleur">{flavors.map((f) => <button key={f} type="button" className={`swatch f-${f}`} aria-label={f} aria-pressed={value.flavor === f} onClick={() => onChange({ ...value, flavor: f })} />)}</div>
-        <div className="row"><Button kind="ghost" size="sm" onClick={next('face', faces)}>Autre tête</Button><Button kind="ghost" size="sm" onClick={next('topping', toppings)}>Autre accessoire</Button><Button kind="ghost" size="sm" onClick={random}>Au hasard</Button></div>
+        <div className="row"><Button kind="ghost" size="sm" onClick={next('face', faces)}>Autre emblème</Button><Button kind="ghost" size="sm" onClick={next('topping', toppings)}>Autre motif</Button><Button kind="ghost" size="sm" onClick={random}>Au hasard</Button></div>
       </div>
     </div>
   )
@@ -66,7 +66,7 @@ export default function ProfileForm({ uid, profile }) {
 
   return (
     <form className="panel stack" onSubmit={submit}>
-      <h2>Mon profil</h2>
+      <h2>Remplir ma fiche</h2>
       <AvatarMaker value={form.avatar} onChange={set('avatar')} />
       <Field label="Pseudo" value={form.username} onChange={(e) => set('username')(e.target.value)} required minLength={2} maxLength={LIMITS.username} autoComplete="nickname" />
       <Field label="Quelques mots sur toi" as="textarea" rows="3" value={form.bio} onChange={(e) => set('bio')(e.target.value)} maxLength={LIMITS.bio} placeholder="Ce que tu aimes jouer, ce que tu voudrais essayer" />
@@ -77,7 +77,7 @@ export default function ProfileForm({ uid, profile }) {
         <fieldset className="field optin">
           <legend>Trouver un binôme</legend>
           <label className="check"><input type="checkbox" checked={form.adult} onChange={(e) => setForm({ ...form, adult: e.target.checked, discoverable: e.target.checked && form.discoverable })} /><span>J'ai 18 ans ou plus.</span></label>
-          <label className="check"><input type="checkbox" checked={form.discoverable} disabled={!form.adult} onChange={(e) => set('discoverable')(e.target.checked)} /><span>Montrer mon profil aux membres qui cherchent aussi un binôme.<small>Pseudo, gobelet, jeux et disponibilités. Jamais ton email. Tu peux l'enlever à tout moment.</small></span></label>
+          <label className="check"><input type="checkbox" checked={form.discoverable} disabled={!form.adult} onChange={(e) => set('discoverable')(e.target.checked)} /><span>Montrer mon profil aux membres qui cherchent aussi un binôme.<small>Pseudo, pion, jeux et disponibilités. Jamais ton email. Tu peux l'enlever à tout moment.</small></span></label>
         </fieldset>
       )}
       <Button type="submit" size="lg" busy={busy}>Enregistrer</Button>

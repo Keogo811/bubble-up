@@ -20,9 +20,10 @@ export default function RequestForm({ type, initialMessage = '', business = fals
     if (ok) setSent(true)
   }
 
-  if (sent) return <div className="panel sent" role="status"><h2>Bien reçu !</h2><p>On te répond par email à <b>{form.email}</b>.</p><Button to="/evenements" kind="ghost">Voir les événements</Button></div>
+  if (sent) return <div className="coupon sent" role="status"><h2>Bien reçu !</h2><p>On te répond par email à <b>{form.email}</b>.</p><Button to="/evenements" kind="ghost">Voir les événements</Button></div>
   return (
-    <form className="panel stack" onSubmit={submit}>
+    <form className="coupon stack" onSubmit={submit}>
+      <p className="coupon-title">Coupon-réponse</p>
       <div className="two">
         <Field label={business ? 'Votre nom' : 'Ton nom ou pseudo'} value={form.name} onChange={on('name')} required maxLength={100} autoComplete="name" />
         <Field label="Email" type="email" value={form.email} onChange={on('email')} required maxLength={200} autoComplete="email" />

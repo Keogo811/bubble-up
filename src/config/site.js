@@ -62,7 +62,7 @@ export const plans = [
     samplePrice: 0,
     period: null,
     paymentLink: null,
-    perks: ['Inscription aux événements ouverts à tous', 'Chat de la communauté', 'Profil et carte de fidélité'],
+    perks: ['Inscription aux événements ouverts à tous', 'Chat de la communauté', 'Fiche de joueur'],
   },
   {
     id: 'habitue',
@@ -74,7 +74,7 @@ export const plans = [
     period: 'par mois',
     paymentLink: null,
     highlighted: true,
-    perks: ['Tout ce que contient Découverte', 'Priorité sur les événements à places limitées', 'Badge Habitué sur le profil'],
+    perks: ['Tout ce que contient Découverte', 'Priorité sur les événements à places limitées', 'Badge Habitué sur la fiche'],
   },
   {
     id: 'pilier',
@@ -85,7 +85,7 @@ export const plans = [
     samplePrice: 12,
     period: 'par mois',
     paymentLink: null,
-    perks: ['Tout ce que contient Habitué', "Une voix dans le choix des prochains événements", 'Badge Pilier sur le profil'],
+    perks: ['Tout ce que contient Habitué', "Une voix dans le choix des prochains événements", 'Badge Pilier sur la fiche'],
   },
 ]
 
@@ -104,6 +104,6 @@ export const faq = [
   },
   {
     q: 'Je peux annuler mon inscription ?',
-    a: "Oui, en un clic depuis la page de l'événement ou ton profil. Fais-le dès que tu sais : ta place se libère pour quelqu'un d'autre.",
+    a: "Oui, en un clic depuis la fiche de la partie. Fais-le dès que tu sais : ta place se libère pour quelqu'un d'autre.",
   },
 ]

@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Avatar from '../components/Avatar'
-import EventCard from '../components/EventCard'
-import Icon from '../components/Icon'
+import EventTable from '../components/EventCard'
 import ProfileForm from '../components/ProfileForm'
 import { Button, Dialog, Empty, Field, Loading, useAction } from '../components/ui'
 import { api } from '../services'
@@ -20,10 +19,10 @@ function Loyalty({ count }) {
   const filled = count === 0 ? 0 : ((count - 1) % STAMPS) + 1
   const left = STAMPS - filled
   return (
-    <section className="loyalty" aria-label="Carte de fidélité">
-      <h2>Carte de fidélité</h2>
-      <p>{count === 0 ? 'Une perle par événement où tu viens.' : left === 0 ? 'Carte pleine, bravo !' : `Encore ${left} ${left > 1 ? 'événements' : 'événement'} pour la remplir.`}</p>
-      <div role="img" aria-label={`${filled} perles sur ${STAMPS}`}>{Array.from({ length: STAMPS }, (_, i) => <i key={i} className={i < filled ? 'is-full' : ''} />)}</div>
+    <section className="loyalty" aria-label="Parties jouées">
+      <h2>Parties jouées</h2>
+      <p>{count === 0 ? 'Une case par partie où tu viens.' : left === 0 ? 'Page remplie, bravo !' : `Encore ${left} ${left > 1 ? 'cases' : 'case'} pour finir la page.`}</p>
+      <div role="img" aria-label={`${filled} cases sur ${STAMPS}`}>{Array.from({ length: STAMPS }, (_, i) => <i key={i} className={i < filled ? 'is-full' : ''} />)}</div>
     </section>
   )
 }
@@ -49,7 +48,7 @@ function DeleteAccount({ onClose }) {
 }
 
 export default function Profile() {
-  useTitle('Mon profil')
+  useTitle('Ma fiche')
   const { user, profile, myEvents } = useAuth()
   const { all, loading } = useEvents()
   const navigate = useNavigate()
@@ -64,29 +63,34 @@ export default function Profile() {
   const exportAll = () => run(async () => downloadFile('mes-donnees-bubble-up.json', JSON.stringify(await api.exportData(user.uid), null, 2), 'application/json'))
 
   return (
-    <div className="wrap page profile">
-      <aside className="profile-side">
-        <section className={`member-card f-${profile?.avatar?.flavor ?? 'mangue'}`}>
-          <Avatar avatar={profile?.avatar} size={132} />
-          <h1>{profile?.username ?? 'Bienvenue'}</h1>
-          {features.membership && <p className="plan-badge">{plan.name}{profile?.planUntil && <small>jusqu'au {formatDate(profile.planUntil).toLowerCase()}</small>}</p>}
-        </section>
+    <div className="profile">
+      <section className="member-card">
+        <Avatar avatar={profile?.avatar} size={170} stats={[profile?.games?.length ?? 0, profile?.availability?.length ?? 0]} />
+        <div>
+          <h1>{profile?.username ?? 'Nouvelle fiche'}</h1>
+          <dl className="facts">
+            {features.membership && <div><dt>Formule</dt><dd>{plan.name}{profile?.planUntil && `, jusqu'au ${formatDate(profile.planUntil).toLowerCase()}`}</dd></div>}
+            <div><dt>Jeux</dt><dd>{profile?.games?.join(', ') || 'à remplir'}</dd></div>
+            <div><dt>Libre</dt><dd>{profile?.availability?.join(', ').toLowerCase() || 'à remplir'}</dd></div>
+          </dl>
+        </div>
         <Loyalty count={attended} />
+      </section>
+      <section className="month">
+        <h2>Mes prochaines parties</h2>
+        {loading ? <Loading /> : coming.length ? <EventTable events={coming} label="Mes prochaines parties" /> : <Empty title="Rien de réservé" action={<Button to="/evenements">Voir le programme</Button>}>Choisis ta prochaine soirée.</Empty>}
+      </section>
+      <div className="profile-cols">
+        <ProfileForm key={`${user.uid}-${profile ? 'old' : 'new'}`} uid={user.uid} profile={profile} />
         <section className="account">
+          <h2>Mon compte</h2>
           <p className="muted">{user.email}</p>
           {!user.emailVerified && <button type="button" className="link" disabled={busy} onClick={() => run(() => api.resendVerification(), 'Email de vérification envoyé.')}>Vérifier mon adresse email</button>}
-          <button type="button" className="link" onClick={() => run(() => api.resetPassword(user.email), 'Un lien vient de partir par email.')}><Icon name="shield" />Changer de mot de passe</button>
-          {canDownload && <button type="button" className="link" onClick={exportAll}><Icon name="download" />Télécharger mes données</button>}
-          <button type="button" className="link" onClick={async () => { navigate('/'); await api.signOut() }}><Icon name="logout" />Me déconnecter</button>
-          <button type="button" className="link link-danger" onClick={() => setDeleting(true)}><Icon name="trash" />Supprimer mon compte</button>
+          <button type="button" className="link" onClick={() => run(() => api.resetPassword(user.email), 'Un lien vient de partir par email.')}>Changer de mot de passe</button>
+          {canDownload && <button type="button" className="link" onClick={exportAll}>Télécharger mes données</button>}
+          <button type="button" className="link" onClick={async () => { navigate('/'); await api.signOut() }}>Me déconnecter</button>
+          <button type="button" className="link link-danger" onClick={() => setDeleting(true)}>Supprimer mon compte</button>
         </section>
-      </aside>
-      <div className="profile-main">
-        <section>
-          <div className="section-head"><h2>Mes prochains événements</h2></div>
-          {loading ? <Loading /> : coming.length ? <div className="cards cards-2">{coming.map((e) => <EventCard key={e.id} event={e} />)}</div> : <Empty title="Rien de réservé" action={<Button to="/evenements">Voir le programme</Button>}>Choisis ta prochaine soirée.</Empty>}
-        </section>
-        <ProfileForm key={`${user.uid}-${profile ? 'old' : 'new'}`} uid={user.uid} profile={profile} />
       </div>
       {deleting && <DeleteAccount onClose={() => setDeleting(false)} />}
     </div>

@@ -126,34 +126,29 @@ export function Confirm({ title, children, action, danger = true, busy, onConfir
 }
 
 export function Empty({ title, children, action }) {
-  return (
-    <div className="empty">
-      <svg viewBox="0 0 120 120" width="104" height="104" aria-hidden="true"><path d="m66 34 9-30" stroke="var(--litchi)" strokeWidth="9" strokeLinecap="round" /><path d="M28 38h64l-8 68a9 9 0 0 1-9 8H45a9 9 0 0 1-9-8Z" fill="var(--soft)" /><rect x="22" y="30" width="76" height="13" rx="6.5" fill="var(--ink)" /><circle cx="50" cy="70" r="4" fill="var(--ink)" /><circle cx="70" cy="70" r="4" fill="var(--ink)" /><path d="M54 82c3-3 9-3 12 0" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" fill="none" /></svg>
-      <h3>{title}</h3>
-      {children && <p>{children}</p>}
-      {action}
-    </div>
-  )
+  return <div className="empty"><h3>{title}</h3>{children && <p>{children}</p>}{action}</div>
 }
 
-export function Loading({ label = 'Chargement' }) {
-  return <div className="loading" role="status"><i /><i /><i /><span className="sr-only">{label}</span></div>
+export function Loading({ label = 'Mise en place' }) {
+  return <p className="loading" role="status">{label}<i>.</i><i>.</i><i>.</i></p>
 }
 
 export function LoadError() {
   return <Empty title="Impossible de charger cette partie" action={<Button kind="ghost" onClick={() => window.location.reload()}>Recharger la page</Button>}>Vérifie ta connexion, puis réessaie.</Empty>
 }
 
-export function PageHead({ title, children, flavor = 'mangue' }) {
-  return (
-    <header className={`page-head f-${flavor}`}>
-      <div className="wrap"><h1>{title}</h1>{children}</div>
-      <Wave />
-    </header>
-  )
+// Titre de chapitre, avec son numéro au sommaire.
+export function PageHead({ n, title, children }) {
+  return <header className="chapter">{n && <span className="chapter-n" aria-hidden="true">{n}</span>}<div><h1>{title}</h1>{children}</div></header>
 }
 
-// Le bord liquide entre deux aplats de couleur.
-export function Wave({ className = '' }) {
-  return <svg className={`wave ${className}`} viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46c130-46 250-46 390-12s250 44 400 14 240-54 380-30 190 34 270 10v62H0Z" /></svg>
+// Un article du règlement : numéro, titre, texte, et une note en marge si besoin.
+export function Rule({ n, title, note, children, as: Heading = 'h2', className = '' }) {
+  return (
+    <section className={`rule ${className}`}>
+      <span className="rule-n" aria-hidden="true">{n}</span>
+      <div className="rule-body">{title && <Heading>{title}</Heading>}{children}</div>
+      {note && <aside className="rule-note">{note}</aside>}
+    </section>
+  )
 }
